@@ -1,147 +1,113 @@
-name: CI
+name: PR verification
+# 标题仅供定位。第三层原始候选由受审工作流从 PR 事件和检出结果记录。
+run-name: "PR #${{ github.event.pull_request.number }} / ${{ github.base_ref }} / ${{ github.event.pull_request.base.sha }}"
 
 on:
   pull_request:
     branches: [dev, main]
-  push:
-    branches: [main]
+    types: [opened, synchronize, reopened]
 
 permissions:
   contents: read
-  actions: read
-  pull-requests: read
+
+concurrency:
+  group: pr-quality-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 
 jobs:
-  classify:
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    outputs:
-      docs_only: ${{ steps.changes.outputs.docs_only }}
+  gate:
+    name: quality
+    runs-on: windows-2025
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Check out PR merge candidate
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
-          fetch-depth: 0
           persist-credentials: false
-      - id: changes
+          fetch-depth: 2
+
+      - name: Verify candidate and select test layer
+        shell: pwsh
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: python .github/scripts/classify_changes.py
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with:
-          node-version: '22'
-      - name: Validate OpenSpec
-        run: |
-          npm install --global @fission-ai/openspec@2.0.0
-          openspec validate --specs --strict
-
-  feature-tests:
-    if: github.event_name == 'pull_request' && github.base_ref == 'dev' && needs.classify.outputs.docs_only != 'true'
-    needs: classify
-    runs-on: windows-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-        with:
-          ref: f62b9760757247ec93b1f9d18bb431293bbeac77 # v0.1.2
-          path: .ci-legacy-v012
-          persist-credentials: false
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
-        with:
-          python-version: '3.12'
-      - name: Install locked environments
-        run: |
-          python -m pip install uv==0.12.9
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          uv python install 3.12.14
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          uv sync --locked
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          uv sync --locked --no-dev --directory .ci-legacy-v012
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Run related tests
-        env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          ZHENZHEN_TEST_V012_INSTALL: ${{ github.workspace }}\.ci-legacy-v012
-        run: .venv/Scripts/python.exe .github/scripts/related_tests.py
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          if ((git rev-parse HEAD) -ne $env:GITHUB_SHA -or
+              (git rev-parse 'HEAD^1') -ne $env:BASE_SHA -or
+              (git rev-parse 'HEAD^2') -ne $env:HEAD_SHA) {
+            throw 'PR 候选与事件不符，请刷新候选。'
+          }
+          switch -CaseSensitive ($env:GITHUB_BASE_REF) {
+            'dev'  { $layer = 'dev' }
+            'main' {
+              if ($env:HEAD_REPO -ne $env:GITHUB_REPOSITORY -or $env:GITHUB_HEAD_REF -cne 'dev') {
+                throw '只允许本仓库 dev 通过 PR 合入 main。'
+              }
+              if ((git rev-parse 'HEAD^{tree}') -ne (git rev-parse 'HEAD^2^{tree}')) {
+                throw '候选内容与 dev 不符，请通过同步 PR 纳入最新基线。'
+              }
+              # 在项目脚本运行前固定输入。附件本身不能证明测试成功。
+              [ordered]@{
+                schema = 'pr-candidate-v1'
+                repository = $env:GITHUB_REPOSITORY
+                run = $env:GITHUB_RUN_ID
+                attempt = $env:GITHUB_RUN_ATTEMPT
+                pr = $env:PR_NUMBER
+                base = $env:BASE_SHA
+                head = $env:HEAD_SHA
+                candidate = $env:GITHUB_SHA
+                tree = (git rev-parse 'HEAD^{tree}')
+              } | ConvertTo-Json -Compress | Set-Content -LiteralPath "$env:RUNNER_TEMP/candidate.json" -Encoding utf8NoBOM
+              $layer = 'main'
+            }
+            default { throw '未知目标分支。' }
+          }
+          "layer=$layer base=$env:BASE_SHA head=$env:HEAD_SHA candidate=$env:GITHUB_SHA" >> $env:GITHUB_STEP_SUMMARY
+          "TEST_LAYER=$layer" >> $env:GITHUB_ENV
 
-  merge-verification:
-    if: github.event_name == 'push'
-    runs-on: ubuntu-latest
-    outputs:
-      reuse: ${{ steps.verify.outputs.reuse }}
-    steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Preserve third-layer candidate
+        if: github.base_ref == 'main'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          fetch-depth: 0
-          persist-credentials: false
-      - id: verify
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: python .github/scripts/verify_merge.py
-
-  release-verification:
-    if: always() && ((github.event_name == 'pull_request' && github.base_ref == 'main' && needs.classify.result == 'success') || (github.event_name == 'push' && needs.merge-verification.outputs.reuse != 'true'))
-    needs: [classify, merge-verification]
-    name: Windows full release verification
-    runs-on: windows-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-        with:
-          persist-credentials: false
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-        with:
-          ref: f62b9760757247ec93b1f9d18bb431293bbeac77 # v0.1.2
-          path: .ci-legacy-v012
-          persist-credentials: false
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
-        with:
-          python-version: '3.12'
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with:
-          node-version: '22'
-      - name: Install pinned tools
-        run: |
-          python -m pip install uv==0.12.9
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          uv python install 3.12.14
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          npm install --global @fission-ai/openspec@2.0.0
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Install current and legacy environments
-        run: |
-          uv sync --locked
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          uv sync --locked --no-dev --directory .ci-legacy-v012
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Validate specifications
-        run: openspec validate --specs --strict
-      - name: Test runtime ACL under runner's default token
-        run: .venv/Scripts/python.exe -m pytest tests/test_private_runtime.py tests/test_discovery.py -q --basetemp="${{ runner.temp }}/zhenzhen-acl-tests"
-      - name: Run complete test suite
-        env:
-          ZHENZHEN_TEST_V012_INSTALL: ${{ github.workspace }}\.ci-legacy-v012
-        run: .venv/Scripts/python.exe tests/run_windows_ci.py
-      - name: Build candidate
-        if: github.event_name == 'pull_request'
-        run: |
-          uv build --out-dir dist
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          git rev-parse 'HEAD^{tree}' | Set-Content -Encoding utf8 candidate-tree.txt
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Retain release candidate
-        if: github.event_name == 'pull_request'
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: release-candidate-${{ github.event.pull_request.number }}
-          path: |
-            dist/*
-            candidate-tree.txt
+          name: pr-candidate-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/candidate.json
           if-no-files-found: error
-          retention-days: 30
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.12' # Bootstrap pip only. uv installs the exact project interpreter.
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '24.24.0'
+      - name: Install isolated verification tools
+        shell: pwsh
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          $tools = Join-Path $env:RUNNER_TEMP 'project-tools'
+          python -m venv $tools
+          & "$tools/Scripts/python.exe" -m pip install uv==0.14.0
+          npm install --prefix $tools --no-save @fission-ai/openspec@2.0.0
+          "$tools/Scripts" >> $env:GITHUB_PATH
+          "$tools/node_modules/.bin" >> $env:GITHUB_PATH
+          "UV_PYTHON_INSTALL_DIR=$env:RUNNER_TEMP/managed" >> $env:GITHUB_ENV
+          "UV_CACHE_DIR=$env:RUNNER_TEMP/uv-cache" >> $env:GITHUB_ENV
+      - name: Run selected PR tests
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $env:BASE_SHA = git rev-parse HEAD^1
+          $env:HEAD_SHA = git rev-parse HEAD
+          python -X utf8 .github/scripts/classify_changes.py
+          switch -CaseSensitive ($env:TEST_LAYER) {
+            'dev'  { & ./scripts/ci/dev.ps1 }   # 单元、组件
+            'main' { & ./scripts/ci/main.ps1 }  # 契约、集成
+            default { throw '未选择测试层级。' }
+          }
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          if ([string]::IsNullOrWhiteSpace((Get-Content -LiteralPath $env:GITHUB_STEP_SUMMARY -Raw))) {
+            throw '项目入口未写入本步测试摘要。'
+          }

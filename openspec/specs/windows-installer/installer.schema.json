@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Windows 安装维护接入配置 1.1（兼容 MCP Server 1.0）",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "project", "installer", "distribution", "maintenance"],
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,62}$"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+    }
+  },
+  "properties": {
+    "schema_version": { "enum": ["1.0", "1.1"] },
+    "project": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name"],
+      "properties": {
+        "type": { "enum": ["agent-skills", "mcp-server"] },
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "type": "string", "maxLength": 100, "pattern": "\\S", "not": { "pattern": "[\\x00-\\x1f]" } }
+      }
+    },
+    "installer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["framework", "compiler_version", "architecture", "scope"],
+      "properties": {
+        "framework": { "enum": ["inno-setup", "nsis"] },
+        "compiler_version": { "type": "string" },
+        "architecture": { "enum": ["x64", "arm64", "x86"] },
+        "scope": { "const": "user" }
+      },
+      "if": { "properties": { "framework": { "const": "inno-setup" } } },
+      "then": { "properties": { "compiler_version": { "$ref": "#/$defs/version" } } },
+      "else": { "properties": { "compiler_version": { "pattern": "^[0-9]+\\.[0-9]+(\\.[0-9]+)?$" } } }
+    },
+    "distribution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["modes"],
+      "properties": {
+        "modes": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "enum": ["online", "offline"] }
+        },
+        "repository": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*/[A-Za-z0-9_][A-Za-z0-9._-]*$" }
+      },
+      "if": { "properties": { "modes": { "contains": { "const": "online" } } } },
+      "then": { "required": ["repository"] }
+    },
+    "runtime": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "provision"],
+      "properties": {
+        "kind": { "enum": ["python", "nodejs", "native"] },
+        "version": { "$ref": "#/$defs/version" },
+        "provision": { "enum": ["managed", "self-contained"] }
+      },
+      "if": { "properties": { "kind": { "const": "native" } } },
+      "then": { "not": { "required": ["version"] }, "properties": { "provision": { "const": "self-contained" } } },
+      "else": { "required": ["version"] }
+    },
+    "maintenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["independent", "adapter", "migration", "preserve"],
+      "properties": {
+        "level": { "type": "integer", "enum": [1, 2, 3] },
+        "independent": { "type": "boolean" },
+        "adapter": { "$ref": "#/$defs/id" },
+        "migration": { "type": "boolean" },
+        "preserve": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/id" } }
+      },
+      "if": { "required": ["level"] },
+      "then": { "allOf": [
+        {
+          "if": { "properties": { "level": { "const": 3 } } },
+          "then": { "properties": { "independent": { "const": true } } },
+          "else": { "properties": { "migration": { "const": false } } }
+        },
+        {
+          "if": { "properties": { "level": { "const": 1 } } },
+          "then": { "properties": { "preserve": { "maxItems": 0 } } }
+        },
+        {
+          "if": {
+            "anyOf": [
+              { "properties": { "level": { "const": 2 } } },
+              { "properties": { "migration": { "const": true } } }
+            ]
+          },
+          "then": { "properties": { "preserve": { "minItems": 1 } } }
+        }
+      ] },
+      "else": {
+        "if": { "properties": { "migration": { "const": true } } },
+        "then": { "properties": { "preserve": { "minItems": 1 } } },
+        "else": { "properties": { "independent": { "const": false } } }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "schema_version": { "const": "1.0" } } },
+      "then": { "properties": { "project": { "not": { "required": ["type"] } } } },
+      "else": { "properties": { "project": { "required": ["type"] } } }
+    },
+    {
+      "if": {
+        "properties": {
+          "project": { "required": ["type"], "properties": { "type": { "const": "agent-skills" } } }
+        }
+      },
+      "then": { "properties": { "maintenance": { "not": { "required": ["level"] } } } },
+      "else": {
+        "required": ["runtime"],
+        "properties": { "maintenance": { "required": ["level"] } }
+      }
+    }
+  ],
+  "if": { "required": ["runtime"], "properties": { "runtime": { "properties": { "provision": { "const": "self-contained" } } } } },
+  "then": { "properties": { "distribution": { "properties": { "modes": { "contains": { "const": "offline" } } } } } }
+}

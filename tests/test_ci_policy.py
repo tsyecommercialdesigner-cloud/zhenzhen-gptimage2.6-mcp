@@ -78,3 +78,44 @@ def test_credential_scan_fails_closed(monkeypatch, tmp_path):
     monkeypatch.setattr(subprocess, 'check_output', fake)
     with pytest.raises(SystemExit, match='Potential credential'):
         runpy.run_path(str(CLASSIFIER))
+
+def test_current_workflow_and_rule_boundaries():
+    import yaml
+    root = SCRIPT.parents[2]
+    workflows = root / '.github/workflows'
+    ci, release = (yaml.load((workflows / name).read_text('utf-8'), Loader=yaml.BaseLoader)
+                   for name in ('ci.yml', 'release.yml'))
+    assert list(ci['on']) == ['pull_request']
+    assert set(ci['on']['pull_request']['branches']) == {'dev', 'main'}
+    assert list(release['on']) == ['workflow_dispatch']
+    assert [job['name'] for job in ci['jobs'].values()] == ['quality']
+    assert [job['name'] for job in release['jobs'].values()] == ['release-quality']
+    for workflow in (ci, release):
+        assert set(workflow['permissions'].values()) == {'read'}
+    for branch in ('dev', 'main'):
+        ruleset = json.loads((root / f'.github/rulesets/{branch}.json').read_text('utf8'))
+        assert ruleset['conditions']['ref_name'] == {'include': [f'refs/heads/{branch}'], 'exclude': []}
+        assert ruleset['enforcement'] == 'active' and ruleset['bypass_actors'] == []
+        rules = {r['type']: r.get('parameters') for r in ruleset['rules']}
+        assert {'deletion', 'non_fast_forward', 'pull_request'} <= rules.keys()
+        checks = rules['required_status_checks']
+        assert checks['strict_required_status_checks_policy'] is True
+        assert checks['required_status_checks'] == [{'context': 'quality', 'integration_id': 15368}]
+    for script in ('dev', 'main', 'release'):
+        assert '_NOT_CONFIGURED' not in (root / f'scripts/ci/{script}.ps1').read_text('utf8')
+
+
+def test_candidate_evidence_matches_release_reader():
+    import yaml
+    workflows = SCRIPT.parents[1] / 'workflows'
+    ci = yaml.load((workflows / 'ci.yml').read_text('utf8'), Loader=yaml.BaseLoader)
+    reader = (workflows / 'release.yml').read_text('utf8')
+    steps = ci['jobs']['gate']['steps']
+    names = [step.get('name') for step in steps]
+    required = ['Verify candidate and select test layer', 'Preserve third-layer candidate', 'Run selected PR tests']
+    assert all(names.count(name) == 1 for name in required)
+    assert [name for name in names if name in required] == required
+    assert ','.join(f"'{name}'" for name in required) in reader
+    assert 'pr-candidate-v1' in reader
+    assert 'pr-candidate-v1' in steps[names.index(required[0])]['run']
+    assert steps[names.index(required[1])]['with']['path'].endswith('/candidate.json')
