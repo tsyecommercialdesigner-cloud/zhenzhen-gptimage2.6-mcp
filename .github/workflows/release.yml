@@ -215,10 +215,10 @@ jobs:
           python -m venv $tools
           & "$tools/Scripts/python.exe" -m pip install uv==0.14.0
           npm install --prefix $tools --no-save @fission-ai/openspec@2.0.0
-          "$tools/Scripts" >> $env:GITHUB_PATH
-          "$tools/node_modules/.bin" >> $env:GITHUB_PATH
-          "UV_PYTHON_INSTALL_DIR=$env:RUNNER_TEMP/managed" >> $env:GITHUB_ENV
-          "UV_CACHE_DIR=$env:RUNNER_TEMP/uv-cache" >> $env:GITHUB_ENV
+          (Join-Path $tools Scripts) >> $env:GITHUB_PATH
+          (Join-Path $tools 'node_modules\.bin') >> $env:GITHUB_PATH
+          "UV_PYTHON_INSTALL_DIR=$env:RUNNER_TEMP\managed" >> $env:GITHUB_ENV
+          "UV_CACHE_DIR=$env:RUNNER_TEMP\uv-cache" >> $env:GITHUB_ENV
       - name: Run end-to-end tests and full regression
         shell: pwsh
         env:

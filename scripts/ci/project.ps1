@@ -10,10 +10,12 @@ function Initialize-ProjectChecks {
     $env:PYTHONUTF8 = '1'
     if ((uv --version) -notmatch '^uv 0\.14\.0\b') { throw 'Require uv 0.14.0' }
     if ($env:GITHUB_ACTIONS -eq 'true') {
-        if ((Get-Command uv).Source -ne (Join-Path $env:RUNNER_TEMP 'project-tools\Scripts\uv.exe')) { throw 'Unexpected uv' }
+        $expected = Join-Path $env:RUNNER_TEMP 'project-tools\Scripts\uv.exe'
+        $actual = [IO.Path]::GetFullPath((Get-Command uv).Source)
+        if ($actual -ne [IO.Path]::GetFullPath($expected)) { throw "Unexpected uv at $actual" }
         uv python install 3.12.14
     }
-    $base = uv python find --system --managed-python --no-python-downloads 3.12.14
+    $base = [IO.Path]::GetFullPath((uv python find --system --managed-python --no-python-downloads 3.12.14))
     if (!$base.StartsWith([IO.Path]::GetFullPath((uv python dir)) + '\',[StringComparison]::OrdinalIgnoreCase)) { throw 'Unexpected Python' }
     $env:UV_PROJECT_ENVIRONMENT = Join-Path $scratch 'venv'
     uv sync --quiet --locked --no-python-downloads --python $base
