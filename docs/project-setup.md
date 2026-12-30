@@ -5,7 +5,7 @@
 ## 来源与实施边界
 
 - `tsyecommercialdesigner-cloud/zhenzhen-gptimage2.6-mcp` 为公开仓库，默认分支 main，保留 SHA-1。根提交 `0cbb48e4e2bb1a86819214c892f2d172decc4d1e` 已含业务源码，GitHub 未记录模板来源。
-- 比对私有模板 `tsyecommercialdesigner-cloud/mcp-server-template` 的 `c5fc662e26ac567f0f1bcca9b4e6b907129bf81563c892bf5f08fe354369272f`。迁入文件按 LF 规范化后与该快照相符，项目 .gitignore 单独合并。已核对两份工作流、三份脚本、两份规则及 windows-installer 全部 11 个文件。该快照仅作迁移参照，无法证明建仓历史，保留 `revision: null`。公开推送前核实私有模板分发权限。
+- 比对私有模板 `tsyecommercialdesigner-cloud/mcp-server-template` 的 `c5fc662e26ac567f0f1bcca9b4e6b907129bf81563c892bf5f08fe354369272f`。迁入文件按 LF 规范化后与该快照相符，项目 .gitignore 单独合并。已核对两份工作流、三份脚本、两份规则及 windows-installer 全部 11 个文件。该快照仅作迁移参照，无法证明建仓历史，保留 `revision: null`。本次迁移按维护者对公开目标仓库的推送与 PR 授权执行。
 - OpenSpec 2.0.0 使用 `openspec/config.yaml` 的 spec-driven。保留 .agents、.claude、.codex 入口及原有 OpenSpec 技能。三个 Hook 配置仅核对文件，不宣称已受信或在各宿主触发。未接入 Beads、业务 Skills 或 JS 应用。
 
 ## 原有规则逐项核对
@@ -47,7 +47,10 @@
 
 仅 PR 运行 `quality`，合入后复核提交与文件树。旧 related_tests.py、verify_merge.py 留作历史参考，不接入新工作流。第四层仅从 main 手动调度，核对普通合并、第三层原件、标签与目标版本。保留默认令牌 ACL 和用户所有者令牌回归，锁定旧版提交 `f62b9760757247ec93b1f9d18bb431293bbeac77`。检查同批附件、独立安装 wheel、源码包升级回滚与全量测试，正式放行另行授权。
 
-GitHub Actions 已启用。只读查询 dev 和 main 时，两者 protected 均为 false，生效规则均为 0。两份本地规则要求最新基线、禁止删除与强推、无绕过、PR 和 GitHub Actions 的 quality。未获远端写入授权，须按 [分阶段配置](../PROJECT_SETUP.md#分阶段配置)完成真实 PR、启用保护并验证后才可合并。main 发布流程须选择普通 merge，squash 或 rebase 无法提供双亲证据。未执行第四层、正式发布、真实 Desktop 或收费请求。
+GitHub Actions 已启用。迁移前 dev 和 main 均无生效规则。[PR #27](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-gptimage2.6-mcp/pull/27) 首轮发现 Windows 工具路径比较及调度测试冷启动问题，修正路径规范化和在途测试前置条件，未改生产超时或重试。[第二层验收](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-gptimage2.6-mcp/actions/runs/52709960871) 在候选 c8ddef60e98694affd36d796e350089e7fc89d31 通过，单元 71、组件 77。
+
+按维护者授权启用本仓库 [dev Ruleset 30875289](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-gptimage2.6-mcp/rules/30875289)。已回读规则及实际覆盖，仅匹配 dev，强制 PR、最新基线和 GitHub Actions（15368）的 quality，禁止删除和强推，无绕过，额外批准数为零。更新本记录后以 PR 最新候选和检查结果判定放行，阻断及复核证据见 PR。main 仍待单独授权，按 [分阶段配置](../PROJECT_SETUP.md#分阶段配置) 接入。
+main 发布流程须选择普通 merge，squash 或 rebase 无法提供双亲证据。未执行第四层、正式发布、真实 Desktop 或收费请求。
 
 ## 生命周期决策
 
