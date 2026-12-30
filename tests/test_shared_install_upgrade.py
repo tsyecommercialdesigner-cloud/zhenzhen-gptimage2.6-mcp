@@ -50,7 +50,16 @@ async def test_isolated_upgrade_and_rollback_preserve_data(tmp_path):
     root = Path(__file__).resolve().parents[1]
     old, new, config_dir = tmp_path / 'old', tmp_path / 'new', tmp_path / 'config'
     copy_project(INSTALL, old)
-    copy_project(root, new)
+    if os.environ.get('RELEASE_DIR'):
+        # Exercise the exact source archive selected by the release workflow.
+        import tarfile
+        archive, = Path(os.environ['RELEASE_DIR']).glob('*.tar.gz')
+        with tarfile.open(archive) as package:
+            package.extractall(tmp_path / 'candidate', filter='data')
+        source, = (tmp_path / 'candidate').iterdir()
+        copy_project(source, new)
+    else:
+        copy_project(root, new)
     config_dir.mkdir()
     env_file = config_dir / '.env'
     env_file.write_text('ZHENZHEN_GPTIMAGEGEN_API_KEY=test-only\n', encoding='utf-8')

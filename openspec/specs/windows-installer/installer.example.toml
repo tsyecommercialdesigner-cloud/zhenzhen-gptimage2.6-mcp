@@ -1,0 +1,30 @@
+# 接口示例，项目名、仓库、适配器及版本声明须按实际项目复核。
+# 解析为数据后使用项目内 openspec/specs/windows-installer/installer.schema.json 校验。
+schema_version = "1.1"
+
+[project]
+type = "mcp-server"
+id = "example-mcp"
+name = "Example MCP Server"
+
+[installer]
+framework = "inno-setup"
+compiler_version = "7.1.1" # ADR-002 正式基线，构建端固定 Inno Setup 7.1.1 x64
+architecture = "x64" # 目标应用架构，编译器架构另行核实
+scope = "user"
+
+[distribution]
+modes = ["online", "offline"]
+repository = "example-org/example-mcp" # 示例占位，发布时禁止沿用
+
+[runtime]
+kind = "python"
+version = "3.12.14"
+provision = "managed" # 应用复用获准环境，离线时须预备运行时和锁定依赖
+
+[maintenance]
+level = 2
+independent = false # 轻量切换，原版和恢复入口仍须离线可用
+adapter = "example-mcp" # 由项目静态映射，禁止解释为命令
+migration = false
+preserve = ["config", "history", "outputs"] # 数据角色，由适配器解析真实位置

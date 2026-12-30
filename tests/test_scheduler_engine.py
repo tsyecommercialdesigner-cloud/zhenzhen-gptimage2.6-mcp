@@ -385,15 +385,20 @@ async def test_resume_keeps_original_deadline(tmp_path):
 
 @pytest.mark.asyncio
 async def test_inflight_total_deadline_is_unknown(tmp_path):
+    sent = asyncio.Event()
     class Slow(Provider):
         async def generate(self,*args,**kwargs):
             self.calls.append('sent')
+            sent.set()
             while True:
                 await asyncio.sleep(.01)
     db=DatabaseWorker(tmp_path/'state.db'); admission=Admission(db,tmp_path,Limits(free_disk_bytes=1))
-    _,ids=await admission.submit([request('slow')],_now_ms()-599850)
+    _,ids=await admission.submit([request('slow')],_now_ms()-597000)
     provider=Slow(); scheduler=Scheduler(db,provider,tmp_path,Materializer())
-    row=await asyncio.wait_for(scheduler.wait(ids[0]),1)
+    # Allow cold SQLite setup on the runner and prove the request is in flight.
+    result = asyncio.create_task(scheduler.wait(ids[0]))
+    await asyncio.wait_for(sent.wait(), 4)
+    row = await asyncio.wait_for(result, 5)
     assert row['status']=='unknown' and len(provider.calls)==1
     await scheduler.close();await db.close()
 
@@ -413,9 +418,9 @@ async def test_real_httpx_stream_continuous_data_cannot_extend_deadline(tmp_path
         return httpx.Response(200,stream=Continuous())
     client=httpx.AsyncClient(transport=httpx.MockTransport(handler))
     db=DatabaseWorker(tmp_path/'state.db');admission=Admission(db,tmp_path,Limits(free_disk_bytes=1))
-    _,ids=await admission.submit([request('stream-timeout')],_now_ms()-599750)
+    _,ids=await admission.submit([request('stream-timeout')],_now_ms()-597000)
     scheduler=Scheduler(db,T8StarClient(client,'test'),tmp_path,Materializer())
-    row=await asyncio.wait_for(scheduler.wait(ids[0]),2)
+    row=await asyncio.wait_for(scheduler.wait(ids[0]),8)
     assert row['status']=='unknown' and row['attempt_count']==1 and len(calls)==1
     assert inspect_response(tmp_path,ids[0],1) is None
     await scheduler.close();await db.close();await client.aclose()

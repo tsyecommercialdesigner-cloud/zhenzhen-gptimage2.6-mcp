@@ -80,6 +80,7 @@ benchmark-results/
 
 # Local runtime state, logs and temporary files.
 .cache/
+/.local/manuals/
 /.runtime/
 /runtime-data/
 /logs/

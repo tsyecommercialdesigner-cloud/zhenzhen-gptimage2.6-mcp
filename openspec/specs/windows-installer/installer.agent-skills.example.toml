@@ -1,0 +1,27 @@
+# 示例技能含本地原生组件，使用 EXE 自动放置完整技能包及私有依赖。
+# 替换示例标识、名称、适配器和构建组合后再做项目核验。
+schema_version = "1.1"
+
+[project]
+type = "agent-skills"
+id = "example-skill"
+name = "Example Skill"
+
+[installer]
+framework = "inno-setup"
+compiler_version = "7.1.1" # ADR-002 正式基线，构建端固定 Inno Setup 7.1.1 x64
+architecture = "x64" # 目标应用架构，编译器架构另行核实
+scope = "user"
+
+[distribution]
+modes = ["offline"]
+
+[runtime]
+kind = "native"
+provision = "self-contained"
+
+[maintenance]
+adapter = "example-skill"
+migration = false
+independent = false
+preserve = ["user-config", "outputs"] # 保护本地定制与产物，无须转换格式
