@@ -1,0 +1,38 @@
+{
+  "writing-guards": {
+    "PreToolUse": [
+      {
+        "matcher": "^(write_file|edit_file)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -I -X utf8 scripts/hooks/guard_manual_write.py",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "python -I -X utf8 scripts/hooks/guard_skill_write.py --hook",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "^(write_file|edit_file)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -I -X utf8 scripts/hooks/guard_manual_write.py",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "python -I -X utf8 scripts/hooks/guard_skill_write.py --hook",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
