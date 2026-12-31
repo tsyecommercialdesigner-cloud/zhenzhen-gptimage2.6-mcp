@@ -1,6 +1,6 @@
 # Design
 
-ADR-01 已确认，统一命名与 ADR-02 六组共 50 项决定已确认，ADR-03 五组共 51 项已确认，ADR-04 五组共 54 项已确认，ADR-05 五组共 56 项已确认，ADR-06 四组共 48 项已确认，ADR-07 六组共 72 项已确认，七项 ADR 累计 343 项决定。现状代码路径相对 `src/zhenzhen_gptimage/`。下文“现状”指 dev `ef5f05b`，建议均未实施。
+ADR-01 已确认，统一命名与 ADR-02 六组共 50 项决定已确认，ADR-03 五组共 51 项已确认，ADR-04 五组共 54 项已确认，ADR-05 五组共 56 项已确认，ADR-06 四组共 48 项已确认，ADR-07 六组共 72 项已确认，七项 ADR 累计 343 项决定。现状代码路径相对 `src/zhenzhen_gptimage/`。下文“现状”指 dev `ef5f05b`，仅描述设计时的实施前状态。最终结果见[发布验收记录](release-v0.2.0.md)。
 
 ## Context
 
@@ -51,7 +51,7 @@ ADR-01 已确认，统一命名与 ADR-02 六组共 50 项决定已确认，ADR-
 
 ## 2. apiSeedanceNz 新契约清单
 
-[2.5](../../../refs/api-contracts/gpt-image-2.5-series/openapi.yaml) · [2.6](../../../refs/api-contracts/gpt-image-2.6-series/openapi.yaml) · [NB2](../../../refs/api-contracts/nano-banana-2-series/openapi.yaml) · [NB3](../../../refs/api-contracts/nano-banana-3-series/openapi.yaml)
+[2.5](../../../../refs/api-contracts/gpt-image-2.5-series/openapi.yaml) · [2.6](../../../../refs/api-contracts/gpt-image-2.6-series/openapi.yaml) · [NB2](../../../../refs/api-contracts/nano-banana-2-series/openapi.yaml) · [NB3](../../../../refs/api-contracts/nano-banana-3-series/openapi.yaml)
 
 四份 OpenAPI 3.1.0 各自解析，不能按同名 components 直接互相覆盖。已用 JSON Schema Draft 2020-12 校验 ImageTask 请求体示例 5+6+10+6，均匹配本文件 ImageRequest。仅验证结构，未验证网络、计费、尺寸算术或交付。分支数 2+5+7+4；型号数 3+3+7+4。
 
@@ -1612,7 +1612,7 @@ PNG、JPEG、WebP 核验签名、解码、尺寸、摘要及适用透明度。GI
 
 | 检查范围 | 已核对的事实 | 实施前或放行前的处理 |
 |---|---|---|
-| 变更归属 | 正式规划位于 openspec/changes/refactor-image-provider-contracts/。现有 strict-credential-fallback、fix-desktop-mcp-compatibility 与凭据、Host 部分重叠。模板 revision=null | 1.1 对照现行主规范与已有变更，保留仅缺失回退、历史兼容和责任边界。以本次增量规范执行严格校验，不将本次文档自检当作 OpenSpec 验收 |
+| 变更归属 | 正式规划现归档于 openspec/changes/archive/2026-12-31-refactor-image-provider-contracts/。现有 strict-credential-fallback、fix-desktop-mcp-compatibility 与凭据、Host 部分重叠。模板 revision=null | 1.1 对照现行主规范与已有变更，保留仅缺失回退、历史兼容和责任边界。以本次增量规范执行严格校验，不将本次文档自检当作 OpenSpec 验收 |
 | Provider 与模型 | 四份本地契约均为单数 image 路径。18 个请求分支覆盖 17 个新 ID，另保留 T8 六个型号与原通道。27 个请求示例结构校验通过 | 1.9、4.19 固定独立基线。区分请求合法与输出可交付。G 2.6 官方 GIF 比例待核实，上传契约不在这四份文件中，按第 7 节 A/B 缺口处理 |
 | 批量与费用 | generate_batch 的独立任务与单任务 n>1 的结果数分开。生产入口对未验证的普通多图预先拦截，单靠该入口无法取得首份真实证据 | 8.15 在获准后使用隔离的适配器验证用例取证，再核对正式入口。不得放宽正式门禁。首轮规划 16 项可合并，不等于全覆盖、提交授权或费用上限 |
 | 授权与恢复 | 早期授权检查、C0 本地接收、首次提交及取件是独立动作。5.19 属编排，但授权字段影响 v5 迁移；已回审并新增 authorization_plans，合计 28 表 | 先由 2.23、3.35 核对续办输入与原子消费字段，再定稿 3.1 的 v5 DDL。授权范围和消费事实须在短事务内核验。5.19 只办理授权，5.24 调度首次提交，未知不重发 |
@@ -1668,6 +1668,6 @@ A1、A2 的最后一次查询已成功但保留 UNKNOWN_STATUS。接收可信成
 
 ## 阶段 B 补充决策 · Windows 维护 L3
 
-应用切换与入口分开。现有 Wheel 和源码包继续提供，另建当前用户权限的 Windows x64 单文件独立工具，使用系统 .NET Framework 4.x WinForms 和编译器承载离线 Python。直接将同一工具留存在实例的私有维护目录，避免要求已损坏程序或全局 uv 可用。与公共 Inno 入口相比减少一次入口部署与卸载注册，同时需自行验证内嵌材料、运行时、操作状态和恢复。成本是运行时的额外空间及隔离副本的保留。[实施和故障边界](../../../installer/README.md)。
+应用切换与入口分开。现有 Wheel 和源码包继续提供，另建当前用户权限的 Windows x64 单文件独立工具，使用系统 .NET Framework 4.x WinForms 和编译器承载离线 Python。直接将同一工具留存在实例的私有维护目录，避免要求已损坏程序或全局 uv 可用。与公共 Inno 入口相比减少一次入口部署与卸载注册，同时需自行验证内嵌材料、运行时、操作状态和恢复。成本是运行时的额外空间及隔离副本的保留。[实施和故障边界](../../../../installer/README.md)。
 
 支持原 v0.1.9、shared v4 目录至 v0.2.0 的本地升级。使用固定旧版文件摘要、启动锁与后台独占锁、SQLite 一致性备份、现有迁移和回退校验。新装无旧版可退。发现新增写入或缺失证据时先保留现场。原版源码、虚拟环境及配置不覆盖，正式机需另行核对原版可运行性。成员手册改用私有解释器，源码入口仍供兼容。发布工作流只验收和保留候选，不推送、打标签或发布。阶段 B 的离线演练不代替 8.3、8.16 和 8.17。

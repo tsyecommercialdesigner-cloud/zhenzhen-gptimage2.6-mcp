@@ -139,11 +139,15 @@ MANUAL SHALL 在六类操作中覆盖原十项内容，包括环境准备、项�
 - **THEN** 核对对应格式和实际入口，在适用时使用隔离环境验证，并分别报告示例解析、安装、协议、真实 Host 和供应商验证范围
 
 ### Requirement: 安装启动与凭据说明
-手册 SHALL 说明 Windows 默认安装目录 `D:\MCP\zhenzhen-gptimage2.6-mcp`、锁定依赖安装、日常启动、实际配置定位和密钥来源。仅在来源缺失时回退，空值、非法值、重复及文件读取或解析失败应报告错误。
+手册 SHALL 说明 Windows 默认安装目录 `D:\MCP\zhenzhen-imagegen-mcp`、锁定依赖安装、日常启动、实际配置定位和密钥来源。仅在来源缺失时回退，空值、非法值、重复及文件读取或解析失败应报告错误。
 
 #### Scenario: 空凭据字段
 - **WHEN** 已定义的密钥字段为空且下级环境存在旧值
 - **THEN** 文档说明配置报错，不使用旧值；成员可填写该字段或删除字段以启用回退
+
+#### Scenario: 新装和旧安装并存
+- **WHEN** 维护者准备新版安装与升级手册
+- **THEN** 新装使用 `zhenzhen-imagegen-mcp`、`zhenzhen-imagegen` 和 `ZHENZHEN_IMAGE_API_KEY`，升级保留已有目录、Host 别名、旧命令、实际数据目录和 `ZHENZHEN_GPTIMAGEGEN_API_KEY`。区分候选与正式发布。
 
 ### Requirement: Host 配置与实际验收
 手册 SHALL 说明适用的本地 stdio Host 配置并保留已有配置。当前仅要求在 Codex Desktop 实际会话中验收连接、发现、调用、结果定位及适用图片展示，记录版本、范围和实际限制。其他 Host 的兼容示例和历史记录不构成联调、升级或发布复验要求。
