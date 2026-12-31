@@ -30,3 +30,18 @@ schema: spec-driven
 #     archive:
 #       guidance:
 #         - Summarize the archive outcome before finishing
+
+rules:
+  proposal:
+    - 涉及外部 API 契约、联调、计费、取件或恢复时列出服务商、系列、操作、影响及证据缺口，区分复用与新增收费授权。
+  design:
+    - 核对基线、通道、参数组合和日期。区分供应商声明、实测和项目开放范围，设计失败与未知结果的处理。
+  tasks:
+    - 涉及外部 API 时单列验收和归档前两项检查。按 openspec/specs/api-evidence/guide.md 保存 api-evidence.json，并记录两次检查结果。
+operations:
+  apply:
+    guidance:
+      - 涉及外部 API 时先读 openspec/specs/api-evidence/guide.md，验收前运行 pwsh -NoProfile -File scripts/check-api-evidence.ps1 -Change <id> -Phase acceptance。未知结果不得重发。
+  archive:
+    guidance:
+      - 涉及外部 API 时先运行 pwsh -NoProfile -File scripts/check-api-evidence.ps1 -Change <id> -Phase archive。失败停止归档，归档后复查链接。
