@@ -1,0 +1,73 @@
+{
+  "case": "A2",
+  "provider": "apiSeedanceNz",
+  "request_source": "wire",
+  "request_body": {
+    "model": "zhenzhen-image-g-v2.6-sunburst",
+    "prompt": "两个角度的蓝色杯子白底商品图。",
+    "n": 2,
+    "output_format": "png",
+    "quality": "medium",
+    "resolution": "1k",
+    "size": "1:1"
+  },
+  "estimate": {
+    "endpoint": "POST /v1/image/generations/estimate",
+    "http_status": 200,
+    "response": {
+      "object": "price_estimate",
+      "model": "zhenzhen-image-g-v2.6-sunburst",
+      "estimate_available": true,
+      "amount": "0.33642",
+      "currency": "¥",
+      "approximate": true,
+      "range": {
+        "low": "0.324766",
+        "high": "1.039848"
+      },
+      "confidence": "low",
+      "basis": "history"
+    }
+  },
+  "submit": {
+    "endpoint": "POST /v1/image/generations",
+    "http_status": 200,
+    "response": {
+      "id": "example-A2",
+      "task_id": "example-A2",
+      "model": "zhenzhen-image-g-v2.6-sunburst",
+      "status": "queued"
+    }
+  },
+  "query": {
+    "endpoint": "GET /v1/image/generations/{task_id}",
+    "response": {
+      "code": "success",
+      "message": "",
+      "data": {
+        "id": 1022,
+        "task_id": "example-A2",
+        "status": "SUCCESS",
+        "progress": "100%",
+        "fail_reason": "",
+        "usage": {
+          "amount": "0.496526",
+          "currency": "¥"
+        },
+        "result_url": "https://results.example.invalid/A2/0",
+        "data": {
+          "model": "zhenzhen-image-g-v2.6-sunburst",
+          "status": "succeeded",
+          "id": "example-A2",
+          "content": {
+            "image_urls": [
+              "https://results.example.invalid/A2/0",
+              "https://results.example.invalid/A2/1"
+            ],
+            "image_url": "https://results.example.invalid/A2/0"
+          }
+        }
+      }
+    }
+  }
+}

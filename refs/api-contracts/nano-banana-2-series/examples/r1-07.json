@@ -1,0 +1,72 @@
+{
+  "case": "R1-07",
+  "provider": "apiSeedanceNz",
+  "request_source": "request_data",
+  "request_body": {
+    "model": "zhenzhen-image-nb-pro",
+    "prompt": "用第一张图的杯子替换第二张图中的商品。",
+    "images": [
+      "https://assets.example.invalid/R1-05/reference.png",
+      "https://assets.example.invalid/R1-06/reference.png"
+    ],
+    "size": "1:1",
+    "metadata": {
+      "resolution": "1k"
+    }
+  },
+  "estimate": {
+    "endpoint": "POST /v1/image/generations/estimate",
+    "http_status": 200,
+    "response": {
+      "object": "price_estimate",
+      "model": "zhenzhen-image-nb-pro",
+      "estimate_available": true,
+      "amount": "0.175",
+      "currency": "¥",
+      "approximate": true,
+      "range": {
+        "low": "0.175",
+        "high": "0.26253"
+      },
+      "confidence": "high",
+      "basis": "quote"
+    }
+  },
+  "submit": {
+    "endpoint": "POST /v1/image/generations",
+    "http_status": 200,
+    "response": {
+      "id": "example-R1-07",
+      "task_id": "example-R1-07",
+      "model": "zhenzhen-image-nb-pro",
+      "status": "queued"
+    }
+  },
+  "query": {
+    "endpoint": "GET /v1/image/generations/{task_id}",
+    "response": {
+      "code": "success",
+      "message": "",
+      "data": {
+        "id": 1007,
+        "task_id": "example-R1-07",
+        "status": "SUCCESS",
+        "progress": "100%",
+        "fail_reason": "",
+        "usage": {
+          "amount": "0.175",
+          "currency": "¥"
+        },
+        "result_url": "https://results.example.invalid/R1-07/0",
+        "data": {
+          "model": "zhenzhen-image-nb-pro",
+          "status": "succeeded",
+          "id": "example-R1-07",
+          "content": {
+            "image_url": "https://results.example.invalid/R1-07/0"
+          }
+        }
+      }
+    }
+  }
+}

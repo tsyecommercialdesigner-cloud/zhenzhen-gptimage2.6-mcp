@@ -1,0 +1,78 @@
+{
+  "case": "R1-05",
+  "provider": "apiSeedanceNz",
+  "request_source": "request_data",
+  "request_body": {
+    "model": "zhenzhen-image-g-v2.5-lowprice",
+    "prompt": "保留杯子主体，更换为浅灰色背景。",
+    "images": [
+      "https://assets.example.invalid/R1-05/reference.png"
+    ],
+    "resolution": "1k",
+    "size": "1:1"
+  },
+  "upload": {
+    "endpoint": "POST /v1/files/upload",
+    "http_status": 200,
+    "response": {
+      "url": "https://assets.example.invalid/R1-05/reference.png",
+      "file_type": "image",
+      "size": 8379,
+      "expires_in": 86400
+    }
+  },
+  "estimate": {
+    "endpoint": "POST /v1/image/generations/estimate",
+    "http_status": 200,
+    "response": {
+      "object": "price_estimate",
+      "model": "zhenzhen-image-g-v2.5-lowprice",
+      "estimate_available": true,
+      "amount": "0.044626",
+      "currency": "¥",
+      "approximate": false,
+      "confidence": "exact",
+      "basis": "fixed"
+    }
+  },
+  "submit": {
+    "endpoint": "POST /v1/image/generations",
+    "http_status": 200,
+    "response": {
+      "id": "example-R1-05",
+      "task_id": "example-R1-05",
+      "model": "zhenzhen-image-g-v2.5-lowprice",
+      "status": "queued"
+    }
+  },
+  "query": {
+    "endpoint": "GET /v1/image/generations/{task_id}",
+    "response": {
+      "code": "success",
+      "message": "",
+      "data": {
+        "id": 1005,
+        "task_id": "example-R1-05",
+        "status": "SUCCESS",
+        "progress": "100%",
+        "fail_reason": "",
+        "usage": {
+          "amount": "0.044624",
+          "currency": "¥"
+        },
+        "result_url": "https://results.example.invalid/R1-05/0",
+        "data": {
+          "model": "zhenzhen-image-g-v2.5-lowprice",
+          "status": "succeeded",
+          "id": "example-R1-05",
+          "content": {
+            "image_urls": [
+              "https://results.example.invalid/R1-05/0"
+            ],
+            "image_url": "https://results.example.invalid/R1-05/0"
+          }
+        }
+      }
+    }
+  }
+}

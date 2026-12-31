@@ -1,0 +1,81 @@
+{
+  "case": "B3",
+  "provider": "apiSeedanceNz",
+  "request_source": "wire",
+  "request_body": {
+    "model": "zhenzhen-image-nb-pro-lowprice",
+    "prompt": "保留海报主体与文案，改为浅灰背景。",
+    "images": [
+      "https://assets.example.invalid/B3/reference.png"
+    ],
+    "size": "1:1",
+    "metadata": {
+      "resolution": "1k"
+    }
+  },
+  "upload": {
+    "endpoint": "POST /v1/files/upload",
+    "http_status": 200,
+    "response": {
+      "url": "https://assets.example.invalid/B3/reference.png",
+      "file_type": "image",
+      "size": 54043,
+      "expires_in": 86400
+    }
+  },
+  "estimate": {
+    "endpoint": "POST /v1/image/generations/estimate",
+    "http_status": 200,
+    "response": {
+      "object": "price_estimate",
+      "model": "zhenzhen-image-nb-pro-lowprice",
+      "estimate_available": true,
+      "amount": "0.09",
+      "currency": "¥",
+      "approximate": false,
+      "confidence": "exact",
+      "basis": "fixed"
+    }
+  },
+  "submit": {
+    "endpoint": "POST /v1/image/generations",
+    "http_status": 200,
+    "response": {
+      "id": "example-B3",
+      "task_id": "example-B3",
+      "model": "zhenzhen-image-nb-pro-lowprice",
+      "status": "queued"
+    }
+  },
+  "query": {
+    "endpoint": "GET /v1/image/generations/{task_id}",
+    "response": {
+      "code": "success",
+      "message": "",
+      "data": {
+        "id": 1033,
+        "task_id": "example-B3",
+        "status": "SUCCESS",
+        "progress": "100%",
+        "fail_reason": "",
+        "usage": {
+          "amount": "0.09",
+          "currency": "¥"
+        },
+        "result_url": "https://results.example.invalid/B3/0",
+        "data": {
+          "model": "zhenzhen-image-nb-pro-lowprice",
+          "status": "succeeded",
+          "id": "example-B3",
+          "content": {
+            "image_urls": [
+              "https://results.example.invalid/B3/0"
+            ],
+            "image_url": "https://results.example.invalid/B3/0"
+          }
+        }
+      }
+    },
+    "http_status": 200
+  }
+}

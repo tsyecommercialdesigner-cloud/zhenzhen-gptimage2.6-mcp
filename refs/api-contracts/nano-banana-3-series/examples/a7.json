@@ -1,0 +1,68 @@
+{
+  "case": "A7",
+  "provider": "apiSeedanceNz",
+  "request_source": "wire",
+  "request_body": {
+    "model": "zhenzhen-image-nb-3-layer-decomposition-lowprice",
+    "images": [
+      "https://assets.example.invalid/A6/reference.png"
+    ],
+    "metadata": {
+      "resolution": "2K",
+      "num_layers": 6
+    }
+  },
+  "estimate": {
+    "endpoint": "POST /v1/image/generations/estimate",
+    "http_status": 200,
+    "response": {
+      "object": "price_estimate",
+      "model": "zhenzhen-image-nb-3-layer-decomposition-lowprice",
+      "estimate_available": true,
+      "amount": "0.5",
+      "currency": "¥",
+      "approximate": false,
+      "confidence": "exact",
+      "basis": "fixed"
+    }
+  },
+  "submit": {
+    "endpoint": "POST /v1/image/generations",
+    "http_status": 200,
+    "response": {
+      "id": "example-A7",
+      "task_id": "example-A7",
+      "model": "zhenzhen-image-nb-3-layer-decomposition-lowprice",
+      "status": "queued"
+    }
+  },
+  "query": {
+    "endpoint": "GET /v1/image/generations/{task_id}",
+    "response": {
+      "code": "success",
+      "message": "",
+      "data": {
+        "id": 1027,
+        "task_id": "example-A7",
+        "status": "FAILURE",
+        "progress": "100%",
+        "fail_reason": "The generation service timed out. Try again; if it continues, re-upload the reference files.",
+        "usage": {
+          "amount": 0,
+          "currency": "¥"
+        },
+        "result_url": "The generation service timed out. Try again; if it continues, re-upload the reference files.",
+        "data": {
+          "model": "zhenzhen-image-nb-3-layer-decomposition-lowprice",
+          "status": "failed",
+          "id": "example-A7",
+          "content": {},
+          "error": {
+            "code": "provider_timeout",
+            "message": "The generation service timed out. Try again; if it continues, re-upload the reference files."
+          }
+        }
+      }
+    }
+  }
+}

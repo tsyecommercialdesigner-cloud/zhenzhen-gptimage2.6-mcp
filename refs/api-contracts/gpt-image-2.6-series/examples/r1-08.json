@@ -1,0 +1,65 @@
+{
+  "case": "R1-08",
+  "provider": "apiSeedanceNz",
+  "request_source": "request_data",
+  "request_body": {
+    "model": "zhenzhen-image-g-v2.6-lowprice",
+    "prompt": "蓝色小球循环弹跳。",
+    "output_format": "gif",
+    "size": "auto",
+    "metadata": {
+      "resolution": "1k"
+    }
+  },
+  "estimate": {
+    "endpoint": "POST /v1/image/generations/estimate",
+    "http_status": 200,
+    "response": {
+      "object": "price_estimate",
+      "model": "zhenzhen-image-g-v2.6-lowprice",
+      "estimate_available": true,
+      "amount": "0.044",
+      "currency": "¥",
+      "approximate": false,
+      "confidence": "exact",
+      "basis": "fixed"
+    }
+  },
+  "submit": {
+    "endpoint": "POST /v1/image/generations",
+    "http_status": 200,
+    "response": {
+      "id": "example-R1-08",
+      "task_id": "example-R1-08",
+      "model": "zhenzhen-image-g-v2.6-lowprice",
+      "status": "queued"
+    }
+  },
+  "query": {
+    "endpoint": "GET /v1/image/generations/{task_id}",
+    "response": {
+      "code": "success",
+      "message": "",
+      "data": {
+        "id": 1008,
+        "task_id": "example-R1-08",
+        "status": "SUCCESS",
+        "progress": "100%",
+        "fail_reason": "",
+        "usage": {
+          "amount": "0.044",
+          "currency": "¥"
+        },
+        "result_url": "https://results.example.invalid/R1-08/0",
+        "data": {
+          "model": "zhenzhen-image-g-v2.6-lowprice",
+          "status": "succeeded",
+          "id": "example-R1-08",
+          "content": {
+            "image_url": "https://results.example.invalid/R1-08/0"
+          }
+        }
+      }
+    }
+  }
+}
