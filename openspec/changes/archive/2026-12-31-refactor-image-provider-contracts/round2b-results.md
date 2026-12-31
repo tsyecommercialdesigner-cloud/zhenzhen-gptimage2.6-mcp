@@ -4,10 +4,10 @@
 
 | 案例 | 精确型号（省略 zhenzhen-image-） | 实际输出 | 估价 / 结算（元） | 查询次数 |
 |---|---|---|---:|---:|
-| [B1](../../../refs/api-contracts/nano-banana-2-series/examples/b1.json) | nb-2.1 | 1024×1024 JPEG | 0.105 / 0.105 | 6 |
-| [B2](../../../refs/api-contracts/nano-banana-2-series/examples/b2.json) | nb-2.1-lowprice | 2048×2048 PNG | 0.08 / 0.08 | 7 |
-| [B3](../../../refs/api-contracts/nano-banana-2-series/examples/b3.json) | nb-pro-lowprice | 1024×1024 PNG | 0.09 / 0.09 | 23 |
-| [B4](../../../refs/api-contracts/nano-banana-2-series/examples/b4.json) | nb-flash | 1024×1024 PNG | 0.0525 / 0.0525 | 3 |
+| [B1](../../../../refs/api-contracts/nano-banana-2-series/examples/b1.json) | nb-2.1 | 1024×1024 JPEG | 0.105 / 0.105 | 6 |
+| [B2](../../../../refs/api-contracts/nano-banana-2-series/examples/b2.json) | nb-2.1-lowprice | 2048×2048 PNG | 0.08 / 0.08 | 7 |
+| [B3](../../../../refs/api-contracts/nano-banana-2-series/examples/b3.json) | nb-pro-lowprice | 1024×1024 PNG | 0.09 / 0.09 | 23 |
+| [B4](../../../../refs/api-contracts/nano-banana-2-series/examples/b4.json) | nb-flash | 1024×1024 PNG | 0.0525 / 0.0525 | 3 |
 
 四次均为 1:1 单图。B2 指定 2k，其余 1k，未指定格式和质量。估价和生成发送相同模型请求体。B3 上传 54043 字节 PNG，核对 images[0] 与上传直链一致。目视确认蓝杯主体和 SUMMER CUP 字样保留，背景变为浅灰。四份原件均可解码，export_image 副本逐一与原件和登记 SHA-256 相符。查询 usage.amount 合计 ¥0.3275，预算剩余 ¥1.6725。
 

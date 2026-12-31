@@ -40,17 +40,17 @@ Windows、uv 0.14.0、Python 3.12.14，使用独立空 UV_PROJECT_ENVIRONMENT。
 
 ## 1.2、1.9 契约来源
 
-[基线清单](../../../tests/fixtures/contracts/baseline.json)按系列单独保存 OpenAPI 3.1.0、info.version 2.0.0 的分支、型号、示例名和 UTF-8 换行归一化后的 SHA-256。四份源文件使用 [设计第 2 节](design.md) 的相对链接，完整样本留在源码契约，禁止测试自动覆盖期望。T8 分开固定参考资料、历史验收摘要与六个正式 ID、三个通道及出站名例外。Flare 4K 在 images/flux 以基础名称和指定尺寸发出，内部保留 4K ID，Chat 发送显式 ID。
+[基线清单](../../../../tests/fixtures/contracts/baseline.json)按系列单独保存 OpenAPI 3.1.0、info.version 2.0.0 的分支、型号、示例名和 UTF-8 换行归一化后的 SHA-256。四份源文件使用 [设计第 2 节](design.md) 的相对链接，完整样本留在源码契约，禁止测试自动覆盖期望。T8 分开固定参考资料、历史验收摘要与六个正式 ID、三个通道及出站名例外。Flare 4K 在 images/flux 以基础名称和指定尺寸发出，内部保留 4K ID，Chat 发送显式 ID。
 
 执行 `uv run --locked python -m pytest tests/contract tests/test_t8_star_provider.py -q`。对照同系列历史文件时用 `uv run --locked python tests/contract/contract_diff.py old.yaml new.yaml`。比较字段路径及增删改，公共或间接影响按全系列列出。更改 T8 契约须复核清单和对应的三通道路由测试。不得把 T8 2.5 文档里的型号作为 2.6 预期。
 
 ## 1.3 上传与多图证据缺口
 
-[上传文档](https://www.zzai.app/docs/upload.html)描述单文件 50 MB、有效期 86400 秒和限流 429。[本地样本](../../../tests/fixtures/contracts/upload.json)只模拟公开字段，429 正文未知，不假定错误结构。[查询文档](https://www.zzai.app/docs/get-image.html)给出主图 result_url 和拆层 image_urls，未证明普通多图完整清单。禁止从拆层外推。G 2.5 与 G 2.6 官方及 NB2 Lite 的 n>1 仍禁用，n=1 和独立任务批量不受影响。待取得按型号与格式脱敏的响应或另获授权通过 8.15 取证，再核对顺序、缺件、数量和逐件摘要，正式入口开放前须复验。未上传、未真实生成。
+[上传文档](https://www.zzai.app/docs/upload.html)描述单文件 50 MB、有效期 86400 秒和限流 429。[本地样本](../../../../tests/fixtures/contracts/upload.json)只模拟公开字段，429 正文未知，不假定错误结构。[查询文档](https://www.zzai.app/docs/get-image.html)给出主图 result_url 和拆层 image_urls，未证明普通多图完整清单。禁止从拆层外推。G 2.5 与 G 2.6 官方及 NB2 Lite 的 n>1 仍禁用，n=1 和独立任务批量不受影响。待取得按型号与格式脱敏的响应或另获授权通过 8.15 取证，再核对顺序、缺件、数量和逐件摘要，正式入口开放前须复验。未上传、未真实生成。
 
 ## 1.4–1.6 迁移、导入及复用
 
-旧包 zhenzhen_gptimage 的八个子包实际导入见[逐文件清单](../../../tests/fixtures/legacy_imports.json)。保留原 CLI zhenzhen-gptimage 和旧 mcp_api.main、mcp_api.backend_control 模块入口，最终单向转发到 zhenzhen_imagegen，禁止并行实现。当前 pyproject 一个发行包，启动器调用 shared_backend。P5 再核实新包、共享后台唯一性和历史配置。
+旧包 zhenzhen_gptimage 的八个子包实际导入见[逐文件清单](../../../../tests/fixtures/legacy_imports.json)。保留原 CLI zhenzhen-gptimage 和旧 mcp_api.main、mcp_api.backend_control 模块入口，最终单向转发到 zhenzhen_imagegen，禁止并行实现。当前 pyproject 一个发行包，启动器调用 shared_backend。P5 再核实新包、共享后台唯一性和历史配置。
 
 | 目标包 | 来源与替代关系 | 阶段及退出证据 |
 |---|---|---|
@@ -125,20 +125,20 @@ P0 由清单、契约基线和导入测试固定既有行为。P6 按 8.1–8.18
 
 ## 1.3 上传与普通多图证据复核（2026-12-31）
 
-下表对应 [公开实测索引](../../../refs/api-contracts/README.md)。本次只读核对受保护的成功响应、请求体或供应商回显，不记录签名 URL、任务标识或密钥。
+下表对应 [公开实测索引](../../../../refs/api-contracts/README.md)。本次只读核对受保护的成功响应、请求体或供应商回显，不记录签名 URL、任务标识或密钥。
 
 | 上传案例 | 素材 | 字节 | 使用位置 |
 |---|---|---:|---|
-| [R1-05](../../../refs/api-contracts/gpt-image-2.5-series/examples/r1-05.json) | 自制 A | 8379 | 05 编辑、07 第一张 |
-| [R1-06](../../../refs/api-contracts/nano-banana-3-series/examples/r1-06.json) | 自制 B | 54043 | 06 编辑、07 第二张、13/14 拆层 |
-| [A6](../../../refs/api-contracts/gpt-image-2.6-series/examples/a6.json) | 自制 B | 54043 | A6 估价后生成拒绝，A7 拆层 |
-| [B3](../../../refs/api-contracts/nano-banana-2-series/examples/b3.json) | 自制 B | 54043 | 单参考编辑，重新上传一次 |
+| [R1-05](../../../../refs/api-contracts/gpt-image-2.5-series/examples/r1-05.json) | 自制 A | 8379 | 05 编辑、07 第一张 |
+| [R1-06](../../../../refs/api-contracts/nano-banana-3-series/examples/r1-06.json) | 自制 B | 54043 | 06 编辑、07 第二张、13/14 拆层 |
+| [A6](../../../../refs/api-contracts/gpt-image-2.6-series/examples/a6.json) | 自制 B | 54043 | A6 估价后生成拒绝，A7 拆层 |
+| [B3](../../../../refs/api-contracts/nano-banana-2-series/examples/b3.json) | 自制 B | 54043 | 单参考编辑，重新上传一次 |
 
 四次 POST /v1/files/upload 均返回 HTTPS url、file_type=image、size、expires_in=86400 和 file_name。四份对应请求的 images[0] 与本次上传返回值相同。file_name 仅为观测字段，不作为本地路径或必填字段。有效期是接口返回值，未验证完整 24 小时可用性。素材可上传不保证生成参数合法，见 A6。
 
 R1-10、R1-11、A1–A5 的七份实际成功响应覆盖五个型号。每份 data.data.content.image_urls 都有两条不同链接，首项同时等于 data.result_url 与 data.data.content.image_url。按数组顺序登记 0、1，费用只计一次。索引缺失、重复、多余项与拆层混入使用替身验证，不从 n=2 放宽到更多张数。开发版开放范围及导出复验见[第二轮 A 组](round2a-results.md)。
 
-[上传夹具](../../../tests/fixtures/contracts/upload.json)中的 429 仅为文档状态码和合成场景，body=null 表示未采集。替身验证见 [test_provider_transport.py](../../../tests/contract/test_provider_transport.py)。不为取证消耗上传配额或主动触发限流。1.3 仅保留真实 429 响应缺口，后续自然命中时记录状态、脱敏正文结构和 Retry-After 是否存在，再按原接口回放。不得将限流正文假设为固定结构。
+[上传夹具](../../../../tests/fixtures/contracts/upload.json)中的 429 仅为文档状态码和合成场景，body=null 表示未采集。替身验证见 [test_provider_transport.py](../../../../tests/contract/test_provider_transport.py)。不为取证消耗上传配额或主动触发限流。1.3 仅保留真实 429 响应缺口，后续自然命中时记录状态、脱敏正文结构和 Retry-After 是否存在，再按原接口回放。不得将限流正文假设为固定结构。
 
 离线复核 15 项通过。覆盖 test_upload_documented_shape_only、test_upload_rejection、test_double_manifest 和 test_verified_double_requests，合成 429 未调用供应商。
 

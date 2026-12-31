@@ -26,7 +26,7 @@
 
 ## 8.22–8.24 开发版离线复验
 
-以上记录保留供应商验收当时的结果。以下变更仅在本地验证，没有新的上传、估价、生成或远端查询。按[系列索引](../../../refs/api-contracts/README.md)查看实测请求和回包。
+以上记录保留供应商验收当时的结果。以下变更仅在本地验证，没有新的上传、估价、生成或远端查询。按[系列索引](../../../../refs/api-contracts/README.md)查看实测请求和回包。
 
 - 8.22 · A6 的输入符合上游 Schema，实际生成拒绝。开发版统一在读取参考素材前拒绝 GIF 参考图，保留静态编辑和纯文字 GIF。test_lowprice_gif_references_blocked_before_upload 用本地文件、直链分别调用估价、单项和批量，均指出 references，传输计数为零。
 - 8.23 · test_terminal_poll_clears_transient_errors 用合成未知状态连续两次触发 UNKNOWN_STATUS，再分别进入成功清单登记和失败终态。两条 SQLite 路径均清空当前错误、归零连续失败，累计轮询为三次，历史 poll_failure 事件及远端失败原因保留。迟到写入被拒绝。没有修改历史验收库或推断未保留的中间状态。

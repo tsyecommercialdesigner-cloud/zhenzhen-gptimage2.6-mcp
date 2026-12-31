@@ -5,14 +5,14 @@
 <a id="review"></a>
 ## 1.3、8.4 证据复核
 
-对照[上传记录](baseline.md)、[型号边界](p6.md#current-84)、[实测样本](../../../refs/api-contracts/README.md)和本机保留的原件。真实证据与本轮离线复验分开登记。
+对照[上传记录](baseline.md)、[型号边界](p6.md#current-84)、[实测样本](../../../../refs/api-contracts/README.md)和本机保留的原件。真实证据与本轮离线复验分开登记。
 
 | 范围 | 复核结论 |
 |---|---|
 | 上传和双图 | 4 次上传均 200，未见真实 429。10、11、A1–A5 各有两个不同 URL，首项与两处主图字段一致。七组共 14 个文件均解码成功，每组两份摘要不同。只保留五组精确双图。 |
 | GIF、8K 和标准拆层 | 08 为 502×335 九帧，A6 已证明带参考图被拒。12 为 8192×8192 JPEG。13 的 layers 与 image_urls 同序，zindex 为 0–5，2048² 底层 RGB、其余五层 RGBA。08、12、13 和 15 共九份原件与导出副本逐一同摘要。 |
 | SVG、低价拆层 | 09、A8 无报价且均未生成。14、A7 为六层失败终态，均结算 0，缺成功清单，不能推断三层收费或可用性。 |
-| T8 | [旧矩阵及重试](../archive/2026-11-10-add-svg-animated-gif/t8star-async-matrix-20261110.md)中 Flare 2K 首次失败，另一次成功。留存 PNG 1536×1024、1,480,298 字节，SHA-256 与记录一致。Sunburst 4K 两次无 ID，不再试。旧 Flare Chat 返回普通图片消息，不能视为异步。开发版 15 同步成功，16 Sunburst Chat 明确拒绝，均无逐单 CNY 回执。 |
+| T8 | [旧矩阵及重试](../2026-11-10-add-svg-animated-gif/t8star-async-matrix-20261110.md)中 Flare 2K 首次失败，另一次成功。留存 PNG 1536×1024、1,480,298 字节，SHA-256 与记录一致。Sunburst 4K 两次无 ID，不再试。旧 Flare Chat 返回普通图片消息，不能视为异步。开发版 15 同步成功，16 Sunburst Chat 明确拒绝，均无逐单 CNY 回执。 |
 
 离线运行 pytest，限定 tests/contract 下 test_provider_baseline、test_provider_transport、test_planning、test_artifact_pipeline、test_desktop 五个文件，筛选 test_upload_documented_shape_only、test_upload_rejection、test_double_manifest、test_verified_double_requests、test_t8_routing、test_t8_channels、test_layers、test_svg、test_gif、test_round_one_failures、test_lowprice_gif、test_double_delivery、test_sources_layers。57 通过，213 未选。另用 MCP command 规划以下六项，Seedance 编码核对本地 Schema，T8 核对 build_request 路径、模型和尺寸。替身 URL 只用于离线检查。以上均不能证明新请求会成功。
 

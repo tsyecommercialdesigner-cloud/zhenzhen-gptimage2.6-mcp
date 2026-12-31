@@ -4,8 +4,8 @@
 
 | 案例 | 证据 | 结果 |
 |---|---|---|
-| [C1](../../../refs/api-contracts/gpt-image-2.6-series/examples/c1.json) | G 2.6 Flare，SVG 1536×1024，gpt-5.4-mini，纯文本 | HTTP 200，estimate_available=false，approximate=true。无有效报价，停止该项。不能判断生成是否可用。 |
-| [C2](../../../refs/api-contracts/nano-banana-3-series/examples/c2.json) | NB3 低价拆层，单张 B.png，2K、num_layers=3 | 固定报价 ¥0.50。提交后约 83 秒观察到 SUCCESS，原任务恢复取件后本地 succeeded。 |
+| [C1](../../../../refs/api-contracts/gpt-image-2.6-series/examples/c1.json) | G 2.6 Flare，SVG 1536×1024，gpt-5.4-mini，纯文本 | HTTP 200，estimate_available=false，approximate=true。无有效报价，停止该项。不能判断生成是否可用。 |
+| [C2](../../../../refs/api-contracts/nano-banana-3-series/examples/c2.json) | NB3 低价拆层，单张 B.png，2K、num_layers=3 | 固定报价 ¥0.50。提交后约 83 秒观察到 SUCCESS，原任务恢复取件后本地 succeeded。 |
 
 ## 原件与计费核对
 
