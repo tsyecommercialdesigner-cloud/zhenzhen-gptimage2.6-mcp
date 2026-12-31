@@ -2,7 +2,7 @@
 
 ## 范围
 
-本轮在 Windows 隔离目录使用 v5 SQLite、合成文件、受控时钟和 HTTP 替身。没有使用正式数据、上传真实素材或向供应商提交生成。沿用 [P3 调度验收](scheduling.md) 的 474 项测试，增加 [P4 原件专项](../../../tests/contract/test_artifact_pipeline.py) 63 项。按现有迁移顺序，开发包通过 [后台装配](../../../src/zhenzhen_imagegen/bootstrap/composition.py) 使用真实文件实现，旧安装入口和正式版本未切换。
+本轮在 Windows 隔离目录使用 v5 SQLite、合成文件、受控时钟和 HTTP 替身。没有使用正式数据、上传真实素材或向供应商提交生成。沿用 [P3 调度验收](scheduling.md) 的 474 项测试，增加 [P4 原件专项](../../../../tests/contract/test_artifact_pipeline.py) 63 项。按现有迁移顺序，开发包通过 [后台装配](../../../../src/zhenzhen_imagegen/bootstrap/composition.py) 使用真实文件实现，旧安装入口和正式版本未切换。
 
 ## 证据
 

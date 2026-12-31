@@ -2,15 +2,15 @@
 
 ## 实施边界
 
-本阶段以 [P0 基线](baseline.md) 为输入。[工具 Schema](../../../src/zhenzhen_imagegen/mcp_api/schemas/tools.py) 提供 30 个工具的独立输入模型和示例。[处理入口](../../../src/zhenzhen_imagegen/mcp_api/handlers.py) 用应用端口验证发现、生成、估价、等待和查询。测试替身提供任务、模板、时钟相关事实、报价和回执。实际 Host 仍使用 v0.1.9 入口，未将替身注册到运行服务。
+本阶段以 [P0 基线](baseline.md) 为输入。[工具 Schema](../../../../src/zhenzhen_imagegen/mcp_api/schemas/tools.py) 提供 30 个工具的独立输入模型和示例。[处理入口](../../../../src/zhenzhen_imagegen/mcp_api/handlers.py) 用应用端口验证发现、生成、估价、等待和查询。测试替身提供任务、模板、时钟相关事实、报价和回执。实际 Host 仍使用 v0.1.9 入口，未将替身注册到运行服务。
 
 | 任务 | 交付及证据 |
 |---|---|
-| 2.1–2.7、2.12、2.24 | [目录](../../../src/zhenzhen_imagegen/providers/registry.py)、[路由](../../../src/zhenzhen_imagegen/providers/router.py)、[规则](../../../src/zhenzhen_imagegen/generation/rules.py)。[路由测试](../../../tests/unit/test_router.py)覆盖静态注册、同名与凭据隔离。[规划测试](../../../tests/contract/test_planning.py)核对 23 型号、引用顺序、编辑和拆层。四系列共用一个字段投影函数，按型号声明分支，避免复制相同校验。[示例回验](../../../tests/contract/test_wire_roundtrip.py)逐项核对 25 个请求体及 2 个拒绝。按[第二轮 A 组](round2a-results.md)更新后，Lite 双图按原值通过，未验证的多图参数及低价带图 GIF 被拒绝。 |
-| 2.8–2.11、2.14、2.17、2.19–2.22 | [Agent 测试](../../../tests/contract/test_agent_contract.py)验证单批一次等待、估价和预算、未知与安全重试、事件、脱敏、诊断及公开视图。估价替身无生成权限，重用项不计入新增金额。 |
-| 2.13、2.15、2.18 | [快照](../../../src/zhenzhen_imagegen/generation/snapshot.py)与[请求转换](../../../src/zhenzhen_imagegen/application/planning.py)分开保存调用输入身份、规范化摘要和临时传输链接。[重放测试](../../../tests/contract/test_contract_replay.py)验证嵌套不可变、旧入口、历史模板和素材不可读时仍复用原任务。 |
-| 2.16 | [适配器端口测试](../../../tests/contract/test_provider_ports.py)只注入本地回执，检查服务隔离、扩展字段、状态差异及证据冲突。真实 HTTP、下载、图层响应嵌套和结算证据仍由后续阶段验证。 |
-| 2.23 | [续办样本](../../../tests/fixtures/contracts/resume.json)、[记录转换](../../../src/zhenzhen_imagegen/repository/authorization.py)、[往返与拒绝测试](../../../tests/contract/test_authorization_record.py)。 |
+| 2.1–2.7、2.12、2.24 | [目录](../../../../src/zhenzhen_imagegen/providers/registry.py)、[路由](../../../../src/zhenzhen_imagegen/providers/router.py)、[规则](../../../../src/zhenzhen_imagegen/generation/rules.py)。[路由测试](../../../../tests/unit/test_router.py)覆盖静态注册、同名与凭据隔离。[规划测试](../../../../tests/contract/test_planning.py)核对 23 型号、引用顺序、编辑和拆层。四系列共用一个字段投影函数，按型号声明分支，避免复制相同校验。[示例回验](../../../../tests/contract/test_wire_roundtrip.py)逐项核对 25 个请求体及 2 个拒绝。按[第二轮 A 组](round2a-results.md)更新后，Lite 双图按原值通过，未验证的多图参数及低价带图 GIF 被拒绝。 |
+| 2.8–2.11、2.14、2.17、2.19–2.22 | [Agent 测试](../../../../tests/contract/test_agent_contract.py)验证单批一次等待、估价和预算、未知与安全重试、事件、脱敏、诊断及公开视图。估价替身无生成权限，重用项不计入新增金额。 |
+| 2.13、2.15、2.18 | [快照](../../../../src/zhenzhen_imagegen/generation/snapshot.py)与[请求转换](../../../../src/zhenzhen_imagegen/application/planning.py)分开保存调用输入身份、规范化摘要和临时传输链接。[重放测试](../../../../tests/contract/test_contract_replay.py)验证嵌套不可变、旧入口、历史模板和素材不可读时仍复用原任务。 |
+| 2.16 | [适配器端口测试](../../../../tests/contract/test_provider_ports.py)只注入本地回执，检查服务隔离、扩展字段、状态差异及证据冲突。真实 HTTP、下载、图层响应嵌套和结算证据仍由后续阶段验证。 |
+| 2.23 | [续办样本](../../../../tests/fixtures/contracts/resume.json)、[记录转换](../../../../src/zhenzhen_imagegen/repository/authorization.py)、[往返与拒绝测试](../../../../tests/contract/test_authorization_record.py)。 |
 
 ## 2.23 兼容性与迁移输入
 
