@@ -20,6 +20,7 @@ def test_startup_lock_times_out_and_releases(tmp_path):
     assert (tmp_path / 'startup.lock').exists()
 
 
+@pytest.mark.usefixtures("legacy_subprocess")
 def test_killed_startup_owner_releases_os_lock(tmp_path):
     code = (
         'import sys; from pathlib import Path; '

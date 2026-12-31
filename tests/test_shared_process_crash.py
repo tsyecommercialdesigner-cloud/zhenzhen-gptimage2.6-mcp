@@ -7,7 +7,6 @@ import sys
 
 import pytest
 
-from zhenzhen_gptimage.mcp_api.backend_control import request_stop
 from zhenzhen_gptimage.mcp_api.discovery import read_endpoint
 from zhenzhen_gptimage.mcp_api.local_ipc import IPCError, RemoteBackend, connect
 
@@ -64,7 +63,7 @@ main()
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize('mode', ['queued', 'prepared', 'sync', 'async', 'save'])
-async def test_process_crash_never_duplicates_remote_submission(tmp_path, monkeypatch, mode):
+async def test_process_crash_never_duplicates_remote_submission(tmp_path, v4_control, monkeypatch, mode):
     monkeypatch.setenv('ZHENZHEN_GPTIMAGEGEN_API_KEY', 'test-only')
     script = tmp_path / 'backend.py'
     script.write_text(CHILD, encoding='utf-8')
@@ -141,7 +140,7 @@ async def test_process_crash_never_duplicates_remote_submission(tmp_path, monkey
         if second is not None and second.poll() is None:
             if endpoint:
                 try:
-                    await request_stop(endpoint, endpoint.identity)
+                    await v4_control.request_stop(endpoint, endpoint.identity)
                     await asyncio.to_thread(second.wait, timeout=10)
                 except Exception:
                     second.kill(); second.wait(timeout=10)
