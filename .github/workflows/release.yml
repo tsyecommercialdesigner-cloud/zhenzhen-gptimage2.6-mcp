@@ -237,6 +237,10 @@ jobs:
           if (!$files.Count -or ($files | Where-Object {
             $_.PSIsContainer -or $_.LinkType -or $_.Name -eq 'SHA256SUMS' -or $_.Name.StartsWith('.') -or !$_.Length
           })) { throw '请仅交付非空的普通文件，保留 SHA256SUMS 文件名。' }
+          $setup = "zhenzhen-imagegen-mcp-$($env:RELEASE_TAG.Substring(1))-win-x64.exe"
+          if ($files.Count -ne 3 -or $setup -cnotin $files.Name) {
+            throw 'Missing verified Windows installer or unexpected attachments'
+          }
           $files | ForEach-Object {
             $sha = (Get-FileHash -Algorithm SHA256 -LiteralPath $_.FullName).Hash
             "$sha  $($_.Name)"
