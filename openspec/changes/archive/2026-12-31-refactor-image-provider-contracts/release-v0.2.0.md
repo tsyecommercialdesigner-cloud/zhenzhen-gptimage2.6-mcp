@@ -39,3 +39,7 @@
 - 未测范围。EXE 未签名，按组织策略核验来源，未验证普通用户浏览器的 SmartScreen 交互。正式现场未新增上传、估价或生成，未实测付费授权。Claude 和 DeepSeek 未做本版现场验收，旧入口切换前保持停用。真实上传限流 429 正文仍待自然采集。
 - 本地保留受限配置及升级备份、维护程序、原件、验收导出副本和脱敏验证依据。清除隔离升级副本、临时工作树及测试配置。正式安装和用户历史不清理。按正式标签回填本地 README 和 MANUAL，手册示例校验通过，实施副本及原始数据不入库。
 - 在仓库根目录运行 `scripts/check-api-evidence.ps1 -Change refactor-image-provider-contracts`，分别指定 `-Phase acceptance` 与 `-Phase archive`，两项均通过 31 个案例。按[回流登记](api-evidence.json)保留处置和证据边界，未新增跨仓发送。
+
+## 归档复核
+
+[PR #38](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-imagegen-mcp/pull/38) 将 210 项任务的完成记录及 13 份主规范合入 dev，合并提交为 `3dd4cf735f2e498419793dafa6a46722749bd10f`。[归档检查](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-imagegen-mcp/actions/runs/52936355497) 通过 93 项单元和 77 项组件测试。另在本地核对 31 个 API 证据案例和 249 个相对链接及锚点。归档沿用 v0.2.0 的发行证据，不改变发布标签或附件。
