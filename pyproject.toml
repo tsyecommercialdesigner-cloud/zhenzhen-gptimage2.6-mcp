@@ -1,6 +1,6 @@
 [project]
 name = "zhenzhen-imagegen-mcp"
-version = "0.2.0"
+version = "0.2.1"
 description = "Local MCP image generation server"
 requires-python = "==3.12.14"
 dependencies = [

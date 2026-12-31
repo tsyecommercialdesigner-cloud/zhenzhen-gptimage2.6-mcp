@@ -1,20 +1,21 @@
 # zhenzhen-imagegen-mcp Windows 使用手册
 
-适用于 Windows x64 的 [v0.2.0 正式版](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-imagegen-mcp/releases/tag/v0.2.0)。
+适用于 Windows x64 的 v0.2.1。先确认 [v0.2.1 发行页](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-imagegen-mcp/releases/tag/v0.2.1) 已公开且未标记为预发布。若尚不可用，请停止并查看[现有正式版本](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-imagegen-mcp/releases/latest)。
 
 ## 1. 下载
 
-从上述正式发行页取得 `zhenzhen-imagegen-mcp-0.2.0-win-x64.exe`，或从维护者领取已核验的同一文件。下载和使用图像服务需要联网。安装程序内含 Python 和依赖，无需另装 Git、uv 或 Python。维护者按正式发行记录检查来源、附件摘要及签名状态。遇来源不明、系统拦截或发布者不符时停止，请维护者核实，不要解除系统保护。
+下载 [zhenzhen-imagegen-mcp-0.2.1-win-x64.exe](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-imagegen-mcp/releases/download/v0.2.1/zhenzhen-imagegen-mcp-0.2.1-win-x64.exe)，或从维护者领取已核验的同一文件。下载和使用图像服务需要联网。安装程序内含 Python 和依赖，无需另装 Git、uv 或 Python。此版 EXE 未签名，仅在组织策略允许且维护者核实来源后使用。维护者按正式发行记录检查来源、附件摘要及签名状态。遇来源不明、系统拦截或发布者不符时停止，请维护者核实，不要解除系统保护。
 
 ## 2. 安装
 
 1. 新建自己可写的空文件夹 `D:\MCP\zhenzhen-imagegen-mcp`。已有旧版请直接看第 4 节。
 2. 双击下载件，选择这个空文件夹，选择“安装”，核对路径后确认。出现“本地操作完成”后再配置客户端。请保留目录中的 `.imagegen-maintenance` 和 `runtime-data`。
+
 ### 打开或创建 .env
 
-v0.2.0 安装完成后需要自行打开配置。后续版本若提供“打开 .env”，可点击它直接编辑，或选“查看使用手册”“稍后配置”。**已用环境变量提供密钥的成员可以跳过文件配置**，请先确认原文件中没有同名设置。
+首次安装成功后，安装器会准备只含注释的 `.env` 模板。选“打开 .env”用记事本编辑，选“查看使用手册”打开本版说明，或选“稍后配置”退出。关闭窗口等同稍后配置。**已用环境变量提供密钥的成员可以跳过文件配置**，请先确认原文件中没有同名设置。
 
-用运行服务的 Windows 账户打开 PowerShell，在任意目录复制执行整段。自定义安装或原地升级时，只改 `$ProjectDir` 为实际安装根目录。命令只在文件缺失时新建 UTF-8 注释模板，已有文件直接用记事本打开。
+如果已打开记事本，直接按代码块下方说明填写。稍后配置或无法打开时，无需重装。用运行服务的 Windows 账户打开 PowerShell，在任意目录复制执行整段。自定义安装或原地升级时，只改 `$ProjectDir` 为实际安装根目录。命令只在文件缺失时新建 UTF-8 注释模板，已有文件直接用记事本打开。
 
 ```powershell
 & {
@@ -154,11 +155,13 @@ notepad.exe $DshConfig
 
 ## 4. 升级
 
-此安装器支持从原目录保留完整的 v0.1.9 源码安装、原虚拟环境和 `runtime-data/shared` v4 数据库升级。其他版本、路径布局、未结任务或本地修改请先交维护者处理。
+**已通过 v0.2.0 EXE 安装的用户请停止。** v0.2.1 暂不支持此类实例原地升级。请保留原程序、配置和数据，联系维护者安排迁移。不要覆盖原目录、使用“修复”跨版本更新或让新旧程序共用同一数据库。
+
+以下步骤仅适用于原目录中完整保留了源码、虚拟环境及 `runtime-data/shared` v4 数据库的 v0.1.9 源码安装。其他版本、路径布局、未结任务或本地修改请先交维护者处理。
 
 1. 记录未完成任务，等待在途调用结束。完全退出使用此服务的所有客户端，等共享后台退出。由维护者确认停写、一致备份及恢复材料。未知结果不能重发。
 2. 双击新版安装文件，选择原根目录（默认 `D:\MCP\zhenzhen-gptimage2.6-mcp`），核对后选“升级”。程序在迁移前核验数据库备份。保留旧程序、原件和私有配置。
-3. 本地操作成功后按第 3 节更换旧条目的 command 和 args，保留原服务别名、原根目录和数据路径。勿同时启用两个版本。保留旧版配置副本供回退。重启后查询一个旧任务和原件，再开始新工作。
+3. 本地操作成功后，已有 `.env` 保持原样，可选“稍后配置”。如需要补充密钥，选“打开 .env”，仅编辑目标字段。按第 3 节更换旧条目的 command 和 args，保留原服务别名、原根目录和数据路径。勿同时启用两个版本。保留旧版配置副本供回退。重启后查询一个旧任务和原件，再开始新工作。
 
 ## 5. 维护
 

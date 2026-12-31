@@ -444,7 +444,7 @@ def test_event_stream(tmp_path):
 
     logger = logging.getLogger("zhenzhen_imagegen.scheduler")
     opts = Logging.model_validate({"level": "DEBUG"})
-    with events(tmp_path, opts, REGISTRY.models, "0.2.0") as sink:
+    with events(tmp_path, opts, REGISTRY.models, "0.2.1") as sink:
         for route in REGISTRY.models:
             for status in TaskStatus:
                 logger.debug(
@@ -471,7 +471,7 @@ def test_event_stream(tmp_path):
     assert {r.get("status") for r in rows if "status" in r} == set(TaskStatus)
     (tmp_path / "bad").mkdir()
     (tmp_path / "bad" / "logs").touch()
-    with events(tmp_path / "bad", opts, REGISTRY.models, "0.2.0") as fallback:
+    with events(tmp_path / "bad", opts, REGISTRY.models, "0.2.1") as fallback:
         assert isinstance(fallback, logging.NullHandler)
 
 
@@ -514,7 +514,7 @@ async def test_offline_cli(tmp_path):
 
     (tmp_path / ".env").write_text("ZHENZHEN_IMAGE_API_KEY=SENTINEL\n")
     for cmd in ("status", "config-check", "upgrade-check", "storage", "doctor"):
-        assert run(cmd)["version"] == "0.2.0"
+        assert run(cmd)["version"] == "0.2.1"
         assert not root.exists()
     assert run("status", legacy=True)["runtime"] == "absent"
     async with delivered(root) as (_, _, _):
