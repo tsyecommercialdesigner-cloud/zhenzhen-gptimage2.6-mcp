@@ -343,6 +343,7 @@ async def test_isolated_http(tmp_path, monkeypatch):
 
     server, pem = certs(tmp_path)
     seen = []
+    slow_closed = asyncio.Event()
 
     async def serve(reader, writer):
         try:
@@ -352,7 +353,12 @@ async def test_isolated_http(tmp_path, monkeypatch):
             if path == b"/abort":
                 return
             if path == b"/slow":
-                await asyncio.sleep(0.12)
+                # Withhold headers until the client's real deadline closes the stream.
+                try:
+                    await reader.read(1)
+                finally:
+                    slow_closed.set()
+                return
             writer.write(
                 b"HTTP/1.1 200 OK\r\nConnection: close\r\nContent-Length: 4\r\n\r\n"
                 + (b"x" if path == b"/partial" else b"file")
@@ -392,7 +398,7 @@ async def test_isolated_http(tmp_path, monkeypatch):
                 transport=Pinned(env, resolve), trust_env=False
             ) as client:
                 download_file = Downloader(client)
-                deadline = time.monotonic() + (0.06 if path == "slow" else 4)
+                deadline = time.monotonic() + 4
                 op = download_file.fetch(
                     f"https://{host}:{port}/{path}", deadline, sink, 10
                 )
@@ -414,7 +420,7 @@ async def test_isolated_http(tmp_path, monkeypatch):
                         "address_family": "IPv4",
                         "proxy_used": False,
                     }
-        await asyncio.sleep(0.15)
+        await asyncio.wait_for(slow_closed.wait(), timeout=4)
         assert seen == [b"/file", b"/partial", b"/abort", b"/slow"]
 
 
