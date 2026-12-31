@@ -3,21 +3,13 @@ import hashlib
 import json
 from pydantic import BaseModel, ConfigDict, Field
 from .models import GenerationRequest
+from zhenzhen_imagegen.generation.legacy import input_digest as input_digest
 from collections.abc import Callable
 
 def _digest(value: object) -> str:
     encoded = json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(',', ':'), allow_nan=False).encode('utf-8')
     return hashlib.sha256(encoded).hexdigest()
 
-def input_digest(request: GenerationRequest) -> str:
-    # The key identifies the operation and is deliberately not part of its input.
-    data = request.model_dump(exclude={'idempotency_key'}, mode='json')
-    if request.execution_mode == 'sync':
-        data.pop('execution_mode')
-    if request.output_format is None and request.provider == 't8-star':
-        for name in ('provider','output_format','size','size_policy','frame_count','frame_duration_ms','svg_model','svg_reasoning_effort'):
-            data.pop(name)
-    return _digest(data)
 
 class RequestSnapshot(BaseModel):
     model_config = ConfigDict(extra='forbid', frozen=True)

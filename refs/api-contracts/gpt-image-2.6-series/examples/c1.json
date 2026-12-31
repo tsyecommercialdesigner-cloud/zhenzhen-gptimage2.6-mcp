@@ -1,0 +1,24 @@
+{
+  "case": "C1",
+  "provider": "apiSeedanceNz",
+  "request_source": "wire",
+  "request_body": {
+    "model": "zhenzhen-image-g-v2.6-flare",
+    "prompt": "蓝色陶瓷杯矢量图标。",
+    "output_format": "svg",
+    "size": "1536x1024",
+    "svg": {
+      "model": "gpt-5.4-mini"
+    }
+  },
+  "estimate": {
+    "endpoint": "POST /v1/image/generations/estimate",
+    "http_status": 200,
+    "response": {
+      "object": "price_estimate",
+      "model": "zhenzhen-image-g-v2.6-flare",
+      "estimate_available": false,
+      "approximate": true
+    }
+  }
+}

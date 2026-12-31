@@ -43,7 +43,7 @@
 - **THEN** 指引使用原任务 ID 或幂等键查询，不自动使用新键重新提交
 
 ### Requirement: 实际 Host 传参验收
-系统 SHALL 分别在 Codex Desktop、Claude Desktop Cowork 和 DeepSeek Harness Desktop 实际会话验收 Agent 基于 MCP 契约构造参数，记录安装版本、配置目录、工具参数及结果；调用前核实对应 Host 已应用配置。
+项目 SHALL 仅在 Codex Desktop 实际会话验收 Agent 基于 MCP 契约构造参数，记录安装版本、配置目录、工具参数及结果。调用前核实配置已应用。其他 Host 暂不参与验收，离线多客户端回归不能替代 Codex Desktop 会话证据。
 
 #### Scenario: 无收费验证
 - **WHEN** 使用受控替身或既有任务进行验收

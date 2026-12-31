@@ -1,0 +1,82 @@
+{
+  "case": "R1-06",
+  "provider": "apiSeedanceNz",
+  "request_source": "request_data",
+  "request_body": {
+    "model": "zhenzhen-image-nb-3-lowprice",
+    "prompt": "保留海报布局，调整背景。",
+    "images": [
+      "https://assets.example.invalid/R1-06/reference.png"
+    ],
+    "resolution": "1K",
+    "aspect_ratio": "1:1"
+  },
+  "upload": {
+    "endpoint": "POST /v1/files/upload",
+    "http_status": 200,
+    "response": {
+      "url": "https://assets.example.invalid/R1-06/reference.png",
+      "file_type": "image",
+      "size": 54043,
+      "expires_in": 86400
+    }
+  },
+  "estimate": {
+    "endpoint": "POST /v1/image/generations/estimate",
+    "http_status": 200,
+    "response": {
+      "object": "price_estimate",
+      "model": "zhenzhen-image-nb-3-lowprice",
+      "estimate_available": true,
+      "amount": "0.0945",
+      "currency": "¥",
+      "approximate": true,
+      "range": {
+        "low": "0.0945",
+        "high": "0.141764"
+      },
+      "confidence": "high",
+      "basis": "quote"
+    }
+  },
+  "submit": {
+    "endpoint": "POST /v1/image/generations",
+    "http_status": 200,
+    "response": {
+      "id": "example-R1-06",
+      "task_id": "example-R1-06",
+      "model": "zhenzhen-image-nb-3-lowprice",
+      "status": "queued"
+    }
+  },
+  "query": {
+    "endpoint": "GET /v1/image/generations/{task_id}",
+    "response": {
+      "code": "success",
+      "message": "",
+      "data": {
+        "id": 1006,
+        "task_id": "example-R1-06",
+        "status": "SUCCESS",
+        "progress": "100%",
+        "fail_reason": "",
+        "usage": {
+          "amount": "0.0945",
+          "currency": "¥"
+        },
+        "result_url": "https://results.example.invalid/R1-06/0",
+        "data": {
+          "model": "zhenzhen-image-nb-3-lowprice",
+          "status": "succeeded",
+          "id": "example-R1-06",
+          "content": {
+            "image_urls": [
+              "https://results.example.invalid/R1-06/0"
+            ],
+            "image_url": "https://results.example.invalid/R1-06/0"
+          }
+        }
+      }
+    }
+  }
+}

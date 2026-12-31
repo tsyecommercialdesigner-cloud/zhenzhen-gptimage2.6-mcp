@@ -1,0 +1,63 @@
+{
+  "artifacts/output.py": [
+    "bootstrap",
+    "providers"
+  ],
+  "artifacts/recovery.py": [
+    "generation",
+    "providers",
+    "repository"
+  ],
+  "artifacts/retention.py": [
+    "generation"
+  ],
+  "artifacts/storage.py": [
+    "bootstrap"
+  ],
+  "generation/admission.py": [
+    "artifacts",
+    "bootstrap",
+    "prompts",
+    "repository"
+  ],
+  "mcp_api/backend.py": [
+    "artifacts",
+    "generation",
+    "prompts",
+    "providers",
+    "repository"
+  ],
+  "mcp_api/lifecycle.py": [
+    "artifacts",
+    "bootstrap",
+    "generation",
+    "providers",
+    "repository",
+    "scheduler"
+  ],
+  "mcp_api/server.py": [
+    "generation",
+    "prompts"
+  ],
+  "mcp_api/shared_process.py": [
+    "bootstrap"
+  ],
+  "mcp_api/validation_errors.py": [
+    "generation"
+  ],
+  "prompts/templates.py": [
+    "generation"
+  ],
+  "providers/t8_star/client.py": [
+    "generation"
+  ],
+  "repository/tasks.py": [
+    "generation"
+  ],
+  "scheduler/engine.py": [
+    "artifacts",
+    "generation",
+    "providers",
+    "repository"
+  ]
+}

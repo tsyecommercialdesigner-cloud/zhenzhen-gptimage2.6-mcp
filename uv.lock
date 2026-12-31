@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = "==3.12.14"
 
 [[package]]
@@ -1203,34 +1203,44 @@ wheels = [
 ]
 
 [[package]]
-name = "zhenzhen-gptimage2-6-mcp"
-version = "0.1.9"
+name = "zhenzhen-imagegen-mcp"
+version = "0.2.0"
 source = { editable = "." }
 dependencies = [
     { name = "fastmcp" },
     { name = "httpx" },
+    { name = "mcp" },
     { name = "pillow" },
+    { name = "pydantic" },
     { name = "python-dotenv" },
     { name = "pywin32", marker = "sys_platform == 'win32'" },
 ]
 
 [package.dev-dependencies]
 dev = [
+    { name = "cryptography" },
+    { name = "jsonschema" },
     { name = "pytest" },
     { name = "pytest-asyncio" },
+    { name = "pyyaml" },
 ]
 
 [package.metadata]
 requires-dist = [
     { name = "fastmcp", specifier = ">=2,<3" },
     { name = "httpx", specifier = ">=0.27,<1" },
+    { name = "mcp", specifier = ">=1.30,<2" },
     { name = "pillow", specifier = ">=11,<13" },
+    { name = "pydantic", specifier = ">=2.14,<3" },
     { name = "python-dotenv", specifier = ">=1,<2" },
     { name = "pywin32", marker = "sys_platform == 'win32'", specifier = ">=312" },
 ]
 
 [package.metadata.requires-dev]
 dev = [
+    { name = "cryptography", specifier = ">=50,<51" },
+    { name = "jsonschema", specifier = ">=4.26,<5" },
     { name = "pytest", specifier = ">=8,<10" },
     { name = "pytest-asyncio", specifier = ">=0.24,<2" },
+    { name = "pyyaml", specifier = ">=6,<7" },
 ]

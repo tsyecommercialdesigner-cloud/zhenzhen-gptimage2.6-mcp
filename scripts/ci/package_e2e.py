@@ -38,7 +38,8 @@ async def test_installed_wheel(tmp_path: Path) -> None:
         check=True,
     )
     (tmp_path / ".env").write_text(
-        "ZHENZHEN_GPTIMAGEGEN_API_KEY=test-only\n", encoding="utf8"
+        "ZHENZHEN_GPTIMAGEGEN_API_KEY=test-only\nZHENZHEN_IMAGE_API_KEY=test-only\n",
+        encoding="utf8",
     )
     args = ["--config-dir", str(tmp_path), "--data-dir", str(tmp_path / "data")]
     try:
@@ -47,7 +48,7 @@ async def test_installed_wheel(tmp_path: Path) -> None:
                 str(venv / "Scripts/zhenzhen-gptimage.exe"), args, cwd=str(tmp_path)
             )
         ) as client:
-            assert "get_capabilities" in {
+            assert {"list_providers", "get_capabilities"} <= {
                 tool.name for tool in await client.list_tools()
             }
             result = await client.call_tool_mcp("get_capabilities", {})

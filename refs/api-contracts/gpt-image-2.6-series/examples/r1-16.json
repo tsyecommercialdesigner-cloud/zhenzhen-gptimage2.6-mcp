@@ -1,0 +1,27 @@
+{
+  "case": "R1-16",
+  "provider": "aiT8starOrg",
+  "request_source": "snapshot_reconstruction",
+  "request_body": {
+    "model": "gpt-image-2.6-sunburst",
+    "messages": [
+      {
+        "role": "user",
+        "content": "生成蓝色杯子的商品图。"
+      }
+    ],
+    "stream": false
+  },
+  "submit": {
+    "endpoint": "POST /v1/chat/completions",
+    "http_status": 400,
+    "response": {
+      "error": {
+        "message": "This model is not supported on the Chat Completions endpoint",
+        "type": "new_api_error",
+        "param": "",
+        "code": "unknown_error"
+      }
+    }
+  }
+}

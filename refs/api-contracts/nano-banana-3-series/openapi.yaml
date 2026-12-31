@@ -1,0 +1,874 @@
+openapi: 3.1.0
+info:
+  title: Nano Banana 3 图片任务 API
+  version: 2.0.0
+  description: |
+    普通生成和编辑使用顶层 aspect_ratio、resolution 和 background。图层拆分用 metadata 指定层数或描述及分辨率，返回对齐的 PNG。第一张是补全的背景，其余为透明前景。
+
+    1. 需要参考图时，先逐张调用 [上传接口](../../upload/openapi.yaml)（POST /v1/files/upload，multipart/form-data 字段 `file`）。支持 JPG、JPEG、PNG、WEBP。将响应中的完整 `url`（含签名参数）按顺序放入 `images` 数组，24 小时内提交。纯文生图无需上传。
+    2. 用 Bearer API Key 提交 JSON，记录返回的 task_id 或 id。请将示例素材链接替换为上传返回的公网直链。任务 ID 和金额仅作示例。
+    3. 将任务 ID 赋给 TASK_ID，用同一密钥每 3–5 秒查询一次，结果链接约 24 小时后失效，请在成功后立即下载。提交超时可能已创建任务，若收到 X-Task-Id 响应头，请先用它查询，避免重复提交。查询超时可继续查询原任务。
+
+    **可选模型**（点击型号，打开 API 标签页）
+
+    - [`zhenzhen-image-nb-3`](https://api.seedance.nz/pricing/zhenzhen-image-nb-3)  文生图与编辑 · 标准版
+    - [`zhenzhen-image-nb-3-layer-decomposition`](https://api.seedance.nz/pricing/zhenzhen-image-nb-3-layer-decomposition)  图层拆分 · 标准版
+    - [`zhenzhen-image-nb-3-lowprice`](https://api.seedance.nz/pricing/zhenzhen-image-nb-3-lowprice)  文生图与编辑 · 低价版
+    - [`zhenzhen-image-nb-3-layer-decomposition-lowprice`](https://api.seedance.nz/pricing/zhenzhen-image-nb-3-layer-decomposition-lowprice)  图层拆分 · 低价版
+externalDocs:
+  description: Nano Banana 3 模型说明
+  url: https://api.seedance.nz/docs/nano-banana-3.html
+servers:
+  - url: https://api.seedance.nz
+security:
+  - bearerAuth: []
+paths:
+  /v1/image/generations:
+    post:
+      operationId: createNanoBanana3Task
+      summary: 提交图片任务
+      description: |
+        提交后异步执行。路径中的 image 为单数。返回任务 ID 后请轮询查询接口。
+
+        可选的[提示词优化](https://api.seedance.nz/docs/prompt-enhancement.html)默认关闭。启用时请传非空 prompt。优化按实际 Token 用量独立计费，有参考图时还计入多模态处理用量。优化失败不会调用生成模型或收取生成费，生成失败不退已发生的优化费。风格 ID 可通过 GET /api/visual-styles 获取。
+
+        以下 Bash 示例使用本系列的首个请求，执行会提交计费任务。
+
+        ```bash
+        curl -sS https://api.seedance.nz/v1/image/generations \
+          -H "Authorization: Bearer $SEEDANCE_API_KEY" -H "Content-Type: application/json" \
+          --data-binary '{"model": "zhenzhen-image-nb-3", "prompt": "白色陶瓷茶壶放在橡木桌上，柔和的侧光，背景简洁。", "aspect_ratio": "1:1", "resolution": "2K"}'
+        ```
+      externalDocs:
+        url: https://api.seedance.nz/docs/create-image.html
+      parameters:
+        - $ref: '#/components/parameters/UserAgent'
+        - name: X-Max-Cost
+          in: header
+          description: 可选的预估金额上限，与 usage.currency 同币种。超限或无法预估时拒绝提交，最终实扣可能与预估不同。
+          schema:
+            type: number
+            minimum: 0
+          example: 5
+        - name: Idempotency-Key
+          in: header
+          description: 标识同一请求。已有任务时返回原任务，避免重复优化和计费。
+          schema:
+            type: string
+      requestBody:
+        $ref: '#/components/requestBodies/ImageTask'
+      responses:
+        "200":
+          description: 已受理，尚未完成生成。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Submission'
+              examples:
+                queued:
+                  summary: 任务已入队
+                  value:
+                    id: task_example_001
+                    task_id: task_example_001
+                    status: queued
+                    model: zhenzhen-image-nb-3
+                    created_at: 1783717700
+          headers:
+            X-Prompt-Enhanced:
+              description: 提示词优化成功时返回 true。
+              schema:
+                type: boolean
+            X-Prompt-Enhancement-Quota:
+              description: 本次优化扣除的额度。
+              schema:
+                type: string
+          links:
+            pollByTaskId:
+              operationId: getNanoBanana3Task
+              parameters:
+                task_id: $response.body#/task_id
+              description: 使用 task_id 查询；若仅返回 id 则改用该值。
+        "400":
+          description: 参数缺失或无效。设置 X-Max-Cost 时还可能返回 invalid_max_cost、estimate_exceeds_max_cost 或 estimate_unavailable，此时不会创建任务。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RequestError'
+              example:
+                code: invalid_request
+                message: model is required
+        "401":
+          description: 缺少有效的 Authorization 请求头。
+        "403":
+          description: 入口可能返回非 JSON 页面及错误码 1010。请检查 User-Agent。
+        "503":
+          description: 模型不存在或没有可用渠道。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModelError'
+              example:
+                error:
+                  code: model_not_found
+                  message: No available channel for model
+        "502":
+          description: 提示词优化模型调用失败（prompt_enhancement_failed）。
+        "504":
+          description: 提示词优化超时（prompt_enhancement_timeout）。
+  /v1/image/generations/{task_id}:
+    get:
+      operationId: getNanoBanana3Task
+      summary: 查询图片任务状态与结果
+      description: |
+        当 data.status 为 SUCCESS 或 FAILURE 时停止轮询。
+
+        成功时从 data.result_url 读取主图，也可查看 data.data.content.image_url。失败时检查 data.fail_reason。拆分任务请遍历 data.data.content.image_urls，不能只下载主图。图层从下到上排列，image_url 是补全后的背景。
+
+        专属页仅标出相对路径 content.image_urls 和 content.layers，未展示完整的拆层响应。下方嵌套示例供参考，以实际响应为准。
+
+        ```bash
+        curl -sS "https://api.seedance.nz/v1/image/generations/${TASK_ID}" \
+          -H "Authorization: Bearer $SEEDANCE_API_KEY"
+        ```
+      externalDocs:
+        url: https://api.seedance.nz/docs/get-image.html
+      parameters:
+        - $ref: '#/components/parameters/UserAgent'
+        - name: task_id
+          in: path
+          required: true
+          schema:
+            type: string
+            description: 任务标识，原样用于查询。
+            minLength: 1
+          example: task_example_001
+      responses:
+        "200":
+          description: 查询成功，检查 data.status 判断任务状态。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskResponse'
+              examples:
+                running:
+                  summary: 生成中
+                  value:
+                    code: success
+                    data:
+                      task_id: task_example_001
+                      status: IN_PROGRESS
+                      progress: 50%
+                success:
+                  summary: 生成成功
+                  value:
+                    code: success
+                    data:
+                      task_id: task_example_001
+                      status: SUCCESS
+                      progress: 100%
+                      result_url: https://cdn.example.com/result.png
+                      usage:
+                        amount: 0.5
+                        currency: CNY
+                failure:
+                  summary: 任务失败
+                  value:
+                    code: success
+                    data:
+                      task_id: task_example_001
+                      status: FAILURE
+                      fail_reason: Reference image unavailable
+                decomposed:
+                  summary: 图层拆分成功
+                  value:
+                    code: success
+                    data:
+                      task_id: task_example_001
+                      status: SUCCESS
+                      result_url: https://cdn.example.com/background.png
+                      data:
+                        content:
+                          image_url: https://cdn.example.com/background.png
+                          image_urls:
+                            - https://cdn.example.com/background.png
+                            - https://cdn.example.com/subject.png
+                            - https://cdn.example.com/title.png
+                          layers:
+                            - url: https://cdn.example.com/background.png
+                              zindex: 0
+                            - url: https://cdn.example.com/subject.png
+                              zindex: 1
+                            - url: https://cdn.example.com/title.png
+                              zindex: 2
+        "401":
+          description: 缺少有效的 Authorization 请求头。
+        "403":
+          description: 入口可能返回非 JSON 页面及错误码 1010。请检查 User-Agent。
+  /v1/image/generations/estimate:
+    post:
+      operationId: estimateNanoBanana3Cost
+      summary: 预估图片任务费用
+      description: 使用与提交相同的请求体。预估不含提示词优化费用。预估免费，不创建任务、不预扣余额。每个账户每分钟最多预估 120 次。
+      externalDocs:
+        url: https://api.seedance.nz/docs/price-estimate.html
+      parameters:
+        - $ref: '#/components/parameters/UserAgent'
+      requestBody:
+        $ref: '#/components/requestBodies/ImageTask'
+      responses:
+        "200":
+          description: 预估结果。无法预估时不返回 amount。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PriceEstimate'
+              examples:
+                estimate:
+                  summary: 预估金额示意
+                  value:
+                    object: price_estimate
+                    model: zhenzhen-image-nb-3
+                    estimate_available: true
+                    amount: 0.5
+                    currency: CNY
+                    approximate: true
+                    confidence: high
+                    basis: history
+                unavailable:
+                  summary: 仅能在生成完成后结算
+                  value:
+                    object: price_estimate
+                    model: zhenzhen-image-nb-3
+                    estimate_available: false
+        "400":
+          description: 参数缺失或无效。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RequestError'
+              example:
+                code: invalid_request
+                message: model is required
+        "401":
+          description: 缺少有效的 Authorization 请求头。
+        "403":
+          description: 入口可能返回非 JSON 页面及错误码 1010。请检查 User-Agent。
+        "503":
+          description: 模型不存在或没有可用渠道。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModelError'
+              example:
+                error:
+                  code: model_not_found
+                  message: No available channel for model
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      description: 使用服务商控制台创建的 API Key。
+      scheme: bearer
+  parameters:
+    UserAgent:
+      name: User-Agent
+      in: header
+      description: 建议使用明确的客户端标识，避免部分 HTTP 库的默认值被拦截。
+      schema:
+        type: string
+      example: my-app/1.0
+  requestBodies:
+    ImageTask:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ImageRequest'
+          examples:
+            StandardGenerate:
+              summary: 标准版文生图
+              value:
+                model: zhenzhen-image-nb-3
+                prompt: 白色陶瓷茶壶放在橡木桌上，柔和的侧光，背景简洁。
+                aspect_ratio: "1:1"
+                resolution: 2K
+            StandardEdit:
+              summary: 标准版多图合成
+              value:
+                model: zhenzhen-image-nb-3
+                prompt: 将第一张图里的茶壶放到第二张图的桌上。
+                images:
+                  - https://cdn.example.com/uploads/teapot.png
+                  - https://cdn.example.com/uploads/table.png
+                resolution: 2K
+            StandardLayers:
+              summary: 标准版按描述拆分
+              value:
+                model: zhenzhen-image-nb-3-layer-decomposition
+                images:
+                  - https://cdn.example.com/uploads/poster.png
+                metadata:
+                  resolution: 2K
+                  layers:
+                    - 背景
+                    - 人物
+                    - 标题文字
+            LowPriceGenerate:
+              summary: 低价版文生图
+              value:
+                model: zhenzhen-image-nb-3-lowprice
+                prompt: 白色陶瓷茶壶放在橡木桌上，柔和的侧光，背景简洁。
+                aspect_ratio: "1:1"
+                resolution: 2K
+            LowPriceEdit:
+              summary: 低价版参考图编辑
+              value:
+                model: zhenzhen-image-nb-3-lowprice
+                prompt: 将第一张图里的茶壶放到第二张图的桌上。
+                images:
+                  - https://cdn.example.com/uploads/teapot.png
+                  - https://cdn.example.com/uploads/table.png
+                resolution: 2K
+            LowPriceLayers:
+              summary: 低价版按数量拆分
+              value:
+                model: zhenzhen-image-nb-3-layer-decomposition-lowprice
+                images:
+                  - https://cdn.example.com/uploads/poster.png
+                metadata:
+                  resolution: 2K
+                  num_layers: 4
+  schemas:
+    ImageRequest:
+      oneOf:
+        - $ref: '#/components/schemas/StandardImage'
+        - $ref: '#/components/schemas/StandardLayers'
+        - $ref: '#/components/schemas/LowPriceImage'
+        - $ref: '#/components/schemas/LowPriceLayers'
+      description: 根据 model 和输出类型选择请求结构。
+      type: object
+      properties:
+        enhance_style:
+          type: string
+          description: 视觉风格 ID，见 GET /api/visual-styles。按通用优化契约同时传 enhance_prompt。关闭优化时忽略风格。
+          examples:
+            - acid-jolt-photo-collage
+      dependentRequired:
+        enhance_style:
+          - enhance_prompt
+      if:
+        required:
+          - enhance_prompt
+        properties:
+          enhance_prompt:
+            enum:
+              - true
+      then:
+        type: object
+        required:
+          - prompt
+        properties:
+          prompt:
+            type: string
+            minLength: 1
+    StandardImage:
+      type: object
+      description: 标准版按实际用量计费，提示词与参考图计入输入用量。每次生成一张。请省略数量、负向提示词、种子及输出格式。宽高比使用 aspect_ratio。
+      required:
+        - model
+        - prompt
+      properties:
+        model:
+          type: string
+          description: 使用完整的模型 ID。
+          enum:
+            - zhenzhen-image-nb-3
+        prompt:
+          type: string
+          minLength: 1
+          maxLength: 10000
+        images:
+          type: array
+          description: 按输入顺序提供原图或参考图。无参考图时建议省略该字段。
+          items:
+            type: string
+            description: POST /v1/files/upload 返回的完整公网图片直链。
+            format: uri
+            pattern: ^https?://[^/?#\s]+
+          minItems: 0
+          maxItems: 14
+        aspect_ratio:
+          type: string
+          description: 默认 1:1。
+          enum:
+            - "1:1"
+            - "2:3"
+            - "3:2"
+            - "3:4"
+            - "4:3"
+            - "4:5"
+            - "5:4"
+            - "9:16"
+            - "16:9"
+            - "21:9"
+            - "1:4"
+            - "4:1"
+            - "1:8"
+            - "8:1"
+          default: "1:1"
+        resolution:
+          type: string
+          enum:
+            - 1K
+            - 2K
+            - 4K
+            - 8K
+          default: 1K
+        background:
+          type: string
+          description: transparent 返回透明 PNG。
+          enum:
+            - opaque
+            - transparent
+          default: opaque
+        enhance_prompt:
+          type: boolean
+          description: 启用提示词优化，按 Token 另计，生成失败不退优化费用。
+          default: false
+      not:
+        anyOf:
+          - required:
+              - seed
+          - required:
+              - negative_prompt
+          - required:
+              - output_format
+          - required:
+              - n
+          - required:
+              - size
+    StandardLayers:
+      type: object
+      description: 标准版根据图层数和分辨率按实际用量计费。通常约需 2 分钟。
+      required:
+        - model
+        - images
+      properties:
+        model:
+          type: string
+          description: 使用完整的模型 ID。
+          enum:
+            - zhenzhen-image-nb-3-layer-decomposition
+        images:
+          type: array
+          description: 拆分时必须提供一张图。
+          items:
+            type: string
+            description: POST /v1/files/upload 返回的完整公网图片直链。
+            format: uri
+            pattern: ^https?://[^/?#\s]+
+          minItems: 1
+          maxItems: 1
+        prompt:
+          type: string
+          description: 可选的拆分要求。
+          maxLength: 10000
+        metadata:
+          type: object
+          properties:
+            num_layers:
+              type: integer
+              description: 包含背景。未指定层数或描述时默认 4 层。
+              minimum: 3
+              maximum: 6
+              default: 4
+            layers:
+              type: array
+              description: 按顺序传 3–6 条描述，首项为背景。用于替代 num_layers，建议只传一种，页面未说明并传行为。
+              items:
+                type: string
+              minItems: 3
+              maxItems: 6
+            resolution:
+              type: string
+              enum:
+                - 1K
+                - 2K
+                - 4K
+              default: 2K
+          description: 不指定层数或分层描述时默认 4 层。
+        enhance_prompt:
+          type: boolean
+          description: 启用提示词优化，按 Token 另计，生成失败不退优化费用。
+          default: false
+    LowPriceImage:
+      type: object
+      description: 低价版按张计费，参考图不另收费。每次生成一张。请省略数量、负向提示词、种子及输出格式。宽高比使用 aspect_ratio。
+      required:
+        - model
+        - prompt
+      properties:
+        model:
+          type: string
+          description: 使用完整的模型 ID。
+          enum:
+            - zhenzhen-image-nb-3-lowprice
+        prompt:
+          type: string
+          minLength: 1
+          maxLength: 5000
+        images:
+          type: array
+          description: 每张最多 10 MB。无参考图时建议省略该字段。
+          items:
+            type: string
+            description: POST /v1/files/upload 返回的完整公网图片直链。
+            format: uri
+            pattern: ^https?://[^/?#\s]+
+          minItems: 0
+          maxItems: 14
+        aspect_ratio:
+          type: string
+          description: 无参考图时默认 1:1，有参考图时默认跟随首图。
+          enum:
+            - auto
+            - "1:1"
+            - "2:3"
+            - "3:2"
+            - "3:4"
+            - "4:3"
+            - "4:5"
+            - "5:4"
+            - "9:16"
+            - "16:9"
+            - "21:9"
+            - "1:4"
+            - "4:1"
+            - "1:8"
+            - "8:1"
+        resolution:
+          type: string
+          enum:
+            - 1K
+            - 2K
+            - 4K
+            - 8K
+          default: 1K
+        background:
+          type: string
+          description: transparent 返回透明 PNG。
+          enum:
+            - opaque
+            - transparent
+          default: opaque
+        enhance_prompt:
+          type: boolean
+          description: 启用提示词优化，按 Token 另计，生成失败不退优化费用。
+          default: false
+      not:
+        anyOf:
+          - required:
+              - seed
+          - required:
+              - negative_prompt
+          - required:
+              - output_format
+          - required:
+              - n
+          - required:
+              - size
+      allOf:
+        - if:
+            not:
+              required:
+                - images
+              properties:
+                images:
+                  minItems: 1
+          then:
+            properties:
+              aspect_ratio:
+                default: "1:1"
+    LowPriceLayers:
+      type: object
+      description: 低价版按成功任务固定计价，不随分辨率或层数变化。图层不符合要求时，服务端自动重试一次，仍不符则失败退款。[查询零售价](https://api.seedance.nz/api/pricing/fixed-retail?model=zhenzhen-image-nb-3-layer-decomposition-lowprice)。通常约需
+        1.5–4.5 分钟。
+      required:
+        - model
+        - images
+      properties:
+        model:
+          type: string
+          description: 使用完整的模型 ID。
+          enum:
+            - zhenzhen-image-nb-3-layer-decomposition-lowprice
+        images:
+          type: array
+          description: 拆分时必须提供一张图。
+          items:
+            type: string
+            description: POST /v1/files/upload 返回的完整公网图片直链。
+            format: uri
+            pattern: ^https?://[^/?#\s]+
+          minItems: 1
+          maxItems: 1
+        prompt:
+          type: string
+          description: 可选的拆分要求。
+          maxLength: 10000
+        metadata:
+          type: object
+          properties:
+            num_layers:
+              type: integer
+              description: 包含背景。未指定层数或描述时默认 4 层。
+              minimum: 3
+              maximum: 6
+              default: 4
+            layers:
+              type: array
+              description: 按顺序传 3–6 条描述，首项为背景。用于替代 num_layers，建议只传一种，页面未说明并传行为。
+              items:
+                type: string
+              minItems: 3
+              maxItems: 6
+            resolution:
+              type: string
+              enum:
+                - 1K
+                - 2K
+                - 4K
+              default: 2K
+          description: 不指定层数或分层描述时默认 4 层。
+        enhance_prompt:
+          type: boolean
+          description: 启用提示词优化，按 Token 另计，生成失败不退优化费用。
+          default: false
+      not:
+        required:
+          - seed
+    Layer:
+      type: object
+      required:
+        - url
+        - zindex
+      properties:
+        url:
+          type: string
+          description: 临时结果直链，请及时转存。
+          format: uri
+        zindex:
+          type: integer
+          description: 图层顺序。按返回数组从下到上读取，背景在首位。
+    ModelId:
+      type: string
+      enum:
+        - zhenzhen-image-nb-3
+        - zhenzhen-image-nb-3-layer-decomposition
+        - zhenzhen-image-nb-3-lowprice
+        - zhenzhen-image-nb-3-layer-decomposition-lowprice
+    Submission:
+      type: object
+      properties:
+        id:
+          type: string
+          description: 任务标识，原样用于查询。
+          minLength: 1
+        task_id:
+          type: string
+          description: 任务标识，原样用于查询。
+          minLength: 1
+        status:
+          type: string
+          description: 提交阶段状态，例如 queued。终态请读取查询响应中的 data.status。
+        model:
+          $ref: '#/components/schemas/ModelId'
+        created_at:
+          type: integer
+          description: 创建时间，Unix 秒。
+      anyOf:
+        - required:
+            - task_id
+        - required:
+            - id
+    TaskResponse:
+      type: object
+      required:
+        - data
+      properties:
+        code:
+          type: string
+          description: 接口处理结果。生成是否成功由 data.status 判断。
+        data:
+          $ref: '#/components/schemas/Task'
+    Task:
+      type: object
+      required:
+        - status
+      properties:
+        task_id:
+          type: string
+          description: 任务标识，原样用于查询。
+          minLength: 1
+        status:
+          type: string
+          description: NOT_START、SUBMITTED 表示排队，IN_PROGRESS 表示生成中，SUCCESS 和 FAILURE 为终态。
+          enum:
+            - NOT_START
+            - SUBMITTED
+            - IN_PROGRESS
+            - SUCCESS
+            - FAILURE
+        progress:
+          type: string
+          description: 进度百分比，例如 100%。
+        result_url:
+          type: string
+          description: 成功时读取此临时主文件直链，请立即下载。
+          format: uri
+        fail_reason:
+          type: string
+          description: 失败时读取原因。生成费用全额退还，提示词优化另计。
+        usage:
+          $ref: '#/components/schemas/Usage'
+        data:
+          type: object
+          properties:
+            content:
+              type: object
+              properties:
+                image_url:
+                  type: string
+                  description: 主图或拆分后的背景图。
+                  format: uri
+                image_urls:
+                  type: array
+                  description: 按服务端顺序返回的全部图片，含底图和图层。
+                  items:
+                    type: string
+                    description: 临时结果直链，请及时转存。
+                    format: uri
+                  minItems: 3
+                  maxItems: 6
+                layers:
+                  type: array
+                  description: 与 image_urls 顺序对应。
+                  items:
+                    $ref: '#/components/schemas/Layer'
+                  minItems: 3
+                  maxItems: 6
+      allOf:
+        - if:
+            properties:
+              status:
+                enum:
+                  - NOT_START
+                  - SUBMITTED
+                  - IN_PROGRESS
+          then:
+            properties:
+              usage:
+                not:
+                  anyOf:
+                    - required:
+                        - amount
+                    - required:
+                        - currency
+    Usage:
+      type: object
+      description: 仅最终结算后提供实际扣款和币种。不含预扣金额或供应商成本，失败任务退款后金额为 0。
+      properties:
+        amount:
+          type: number
+          description: 结算后的实际扣费金额，失败且已全额退款时为 0。
+        currency:
+          type: string
+          description: 结算货币，例如 CNY。
+      dependentRequired:
+        amount:
+          - currency
+        currency:
+          - amount
+    PriceEstimate:
+      type: object
+      required:
+        - estimate_available
+      properties:
+        object:
+          type: string
+          const: price_estimate
+        model:
+          $ref: '#/components/schemas/ModelId'
+        estimate_available:
+          type: boolean
+          description: 为 false 时只能在任务完成后确定价格。
+        amount:
+          type: number
+          description: 按账户分组计算的预估金额。
+        currency:
+          type: string
+          description: 与最终结算使用相同货币。
+        approximate:
+          type: boolean
+          description: 固定价格为 false。
+        range:
+          type: object
+          description: 常见费用区间。
+          properties:
+            low:
+              type: number
+            high:
+              type: number
+        confidence:
+          type: string
+          description: 置信度为 low 时请参考区间。
+          enum:
+            - exact
+            - high
+            - medium
+            - low
+        basis:
+          type: string
+          description: 分别表示固定价格、费率、历史记录或上游报价。
+          enum:
+            - fixed
+            - rate
+            - history
+            - quote
+      allOf:
+        - if:
+            required:
+              - estimate_available
+            properties:
+              estimate_available:
+                enum:
+                  - false
+          then:
+            not:
+              required:
+                - amount
+        - if:
+            required:
+              - approximate
+            properties:
+              approximate:
+                enum:
+                  - false
+          then:
+            not:
+              required:
+                - range
+    RequestError:
+      type: object
+      properties:
+        code:
+          type: string
+          description: 错误代码。
+        message:
+          type: string
+          description: 错误说明。
+    ModelError:
+      type: object
+      properties:
+        error:
+          $ref: '#/components/schemas/RequestError'

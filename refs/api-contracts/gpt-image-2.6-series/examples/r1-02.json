@@ -1,0 +1,69 @@
+{
+  "case": "R1-02",
+  "provider": "apiSeedanceNz",
+  "request_source": "request_data",
+  "request_body": {
+    "model": "zhenzhen-image-g-v2.6-flare",
+    "prompt": "蓝色陶瓷杯白底商品图。",
+    "n": 1,
+    "output_format": "png",
+    "quality": "medium",
+    "resolution": "1k",
+    "size": "1:1"
+  },
+  "estimate": {
+    "endpoint": "POST /v1/image/generations/estimate",
+    "http_status": 200,
+    "response": {
+      "object": "price_estimate",
+      "model": "zhenzhen-image-g-v2.6-flare",
+      "estimate_available": true,
+      "amount": "0.214532",
+      "currency": "¥",
+      "approximate": true,
+      "range": {
+        "low": "0.171938",
+        "high": "0.500968"
+      },
+      "confidence": "low",
+      "basis": "history"
+    }
+  },
+  "submit": {
+    "endpoint": "POST /v1/image/generations",
+    "http_status": 200,
+    "response": {
+      "id": "example-R1-02",
+      "task_id": "example-R1-02",
+      "model": "zhenzhen-image-g-v2.6-flare",
+      "status": "queued"
+    }
+  },
+  "query": {
+    "endpoint": "GET /v1/image/generations/{task_id}",
+    "response": {
+      "code": "success",
+      "message": "",
+      "data": {
+        "id": 1002,
+        "task_id": "example-R1-02",
+        "status": "SUCCESS",
+        "progress": "100%",
+        "fail_reason": "",
+        "usage": {
+          "amount": "0.248324",
+          "currency": "¥"
+        },
+        "result_url": "https://results.example.invalid/R1-02/0",
+        "data": {
+          "model": "zhenzhen-image-g-v2.6-flare",
+          "status": "succeeded",
+          "id": "example-R1-02",
+          "content": {
+            "image_url": "https://results.example.invalid/R1-02/0"
+          }
+        }
+      }
+    }
+  }
+}

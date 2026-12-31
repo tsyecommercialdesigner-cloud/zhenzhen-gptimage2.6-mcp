@@ -1,0 +1,27 @@
+{
+  "pending": {
+    "schema_version": 1,
+    "plan_id": "00000000000000000000000000000001",
+    "subject": "local-example",
+    "action": "submit",
+    "provider": "apiSeedanceNz",
+    "model": "zhenzhen-image-g-v2.6-flare",
+    "task_version": 4,
+    "request_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "assets_json": "[\"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb\"]",
+    "generation_count": 1,
+    "max_amount": "0.50",
+    "currency": "CNY",
+    "credential_identity": "synthetic-account-A",
+    "expires_at": 1800000600000,
+    "approved_at": null,
+    "consumed_at": null
+  },
+  "get_task": {"task_id": "local-example"},
+  "recover_task": {"task_id": "local-example"},
+  "approved": {"approved_at": 1800000100000},
+  "consumed": {"consumed_at": 1800000100200},
+  "unknown_delivery": {"sent": null, "error": "SUBMISSION_UNKNOWN"},
+  "rotated": {"credential_identity": "synthetic-account-B"},
+  "legacy": {"family":"flare","width":800,"height":800,"idempotency_key":"v1-demo","prompt":"cup"}
+}

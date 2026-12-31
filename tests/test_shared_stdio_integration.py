@@ -7,10 +7,10 @@ import pytest
 from fastmcp import Client
 from fastmcp.client.transports import PythonStdioTransport
 
-from zhenzhen_gptimage.mcp_api.discovery import read_endpoint
-from zhenzhen_gptimage.mcp_api.local_ipc import connect, read_frame, write_frame
+from zhenzhen_imagegen.runtime.discovery import read_endpoint
+from zhenzhen_imagegen.runtime.local_ipc import connect, read_frame, write_frame
 from zhenzhen_gptimage.generation.contracts import TOOL_INPUTS
-from zhenzhen_gptimage.mcp_api.contract_guidance import describe_schema, add_conditional_constraints
+from zhenzhen_imagegen.mcp_api.schemas.tools import TOOLS,schema
 from zhenzhen_gptimage.generation.models import GenerationRequest
 from zhenzhen_gptimage.generation.snapshot import create_snapshot
 from zhenzhen_gptimage.repository.tasks import accept_batch
@@ -28,7 +28,8 @@ async def test_two_stdio_processes_share_templates_and_backend(tmp_path, monkeyp
     request = GenerationRequest(idempotency_key='fixture', family='flare', prompt='cup', width=512, height=512)
     snapshot = create_snapshot(request, final_prompt='cup', reference_hashes=())
     _, ids = await db.run(accept_batch, [request], [snapshot], 1000)
-    image = root / 'fixture.png'
+    (root / 'images').mkdir()
+    image = root / 'images' / (ids[0]+'.0.png')
     Image.new('RGB', (32, 32), 'blue').save(image)
     payload = image.read_bytes()
     await db.run(lambda conn: conn.execute('INSERT INTO image_artifacts VALUES (?,?,?,?,?,?,?,?,?,?)',
@@ -45,8 +46,8 @@ async def test_two_stdio_processes_share_templates_and_backend(tmp_path, monkeyp
         async with Client(PythonStdioTransport(script)) as first:
             async with Client(PythonStdioTransport(script)) as second:
                 tools = await first.list_tools()
-                assert {tool.name for tool in tools} == set(TOOL_INPUTS)
-                assert all(tool.inputSchema == add_conditional_constraints(tool.name, describe_schema(TOOL_INPUTS[tool.name].model_json_schema())) for tool in tools)
+                assert set(TOOL_INPUTS) < {tool.name for tool in tools} == set(TOOLS)
+                assert all(tool.inputSchema == schema(tool.name) for tool in tools)
                 assert {tool.name for tool in tools} == {tool.name for tool in await second.list_tools()}
                 caps = await first.call_tool_mcp('get_capabilities', {})
                 assert json.loads((await first.read_resource('gptimage://capabilities'))[0].text) == caps.structuredContent['data']

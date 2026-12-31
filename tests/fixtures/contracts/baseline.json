@@ -1,0 +1,144 @@
+{
+  "apiSeedanceNz": {
+    "gpt-image-2.5-series": {
+      "version": "2.0.0",
+      "sha256_lf": "eb42d249b2eeeaaf460760a931b5ac469a71d8be18ca9d63c8600110f7d10dca",
+      "branches": {
+        "OfficialImage": [
+          "zhenzhen-image-g-v2.5-flare",
+          "zhenzhen-image-g-v2.5-sunburst"
+        ],
+        "LowPriceImage": [
+          "zhenzhen-image-g-v2.5-lowprice"
+        ]
+      },
+      "examples": [
+        "flare",
+        "sunburst",
+        "custom",
+        "lowPrice",
+        "compose"
+      ]
+    },
+    "gpt-image-2.6-series": {
+      "version": "2.0.0",
+      "sha256_lf": "38eef44b38d2a8ac0e215de6f217c4b06c37cfb29fa0b1956da818e9f2dbaf7a",
+      "branches": {
+        "OfficialStatic": [
+          "zhenzhen-image-g-v2.6-flare",
+          "zhenzhen-image-g-v2.6-sunburst"
+        ],
+        "OfficialGif": [
+          "zhenzhen-image-g-v2.6-flare",
+          "zhenzhen-image-g-v2.6-sunburst"
+        ],
+        "OfficialSvg": [
+          "zhenzhen-image-g-v2.6-flare",
+          "zhenzhen-image-g-v2.6-sunburst"
+        ],
+        "LowPriceStatic": [
+          "zhenzhen-image-g-v2.6-lowprice"
+        ],
+        "LowPriceGif": [
+          "zhenzhen-image-g-v2.6-lowprice"
+        ]
+      },
+      "examples": [
+        "flare",
+        "edit",
+        "gif",
+        "svg",
+        "lowPrice",
+        "lowGif"
+      ]
+    },
+    "nano-banana-2-series": {
+      "version": "2.0.0",
+      "sha256_lf": "34b9386313a17cef42baa54bc9af14203bb0ca9ebe1c81551582947f57cd0a22",
+      "branches": {
+        "Standard21": [
+          "zhenzhen-image-nb-2.1"
+        ],
+        "Low21": [
+          "zhenzhen-image-nb-2.1-lowprice"
+        ],
+        "LowPro": [
+          "zhenzhen-image-nb-pro-lowprice"
+        ],
+        "Banana2": [
+          "zhenzhen-image-nb-2"
+        ],
+        "Lite": [
+          "zhenzhen-image-nb-2-lite"
+        ],
+        "Flash": [
+          "zhenzhen-image-nb-flash"
+        ],
+        "Pro": [
+          "zhenzhen-image-nb-pro"
+        ]
+      },
+      "examples": [
+        "Standard21Create",
+        "Standard21Edit",
+        "Low21Create",
+        "Low21Edit",
+        "LowProCreate",
+        "LowProEdit",
+        "Banana2",
+        "Lite",
+        "Flash",
+        "Pro"
+      ]
+    },
+    "nano-banana-3-series": {
+      "version": "2.0.0",
+      "sha256_lf": "cb3acd04c7892abd177bc65d4eb8553ef46fd5988c8de0c67716b3859de69d1c",
+      "branches": {
+        "StandardImage": [
+          "zhenzhen-image-nb-3"
+        ],
+        "StandardLayers": [
+          "zhenzhen-image-nb-3-layer-decomposition"
+        ],
+        "LowPriceImage": [
+          "zhenzhen-image-nb-3-lowprice"
+        ],
+        "LowPriceLayers": [
+          "zhenzhen-image-nb-3-layer-decomposition-lowprice"
+        ]
+      },
+      "examples": [
+        "StandardGenerate",
+        "StandardEdit",
+        "StandardLayers",
+        "LowPriceGenerate",
+        "LowPriceEdit",
+        "LowPriceLayers"
+      ]
+    }
+  },
+  "aiT8starOrg": {
+    "base_revision": "ef5f05b",
+    "models": [
+      "gpt-image-2.6-flare",
+      "gpt-image-2.6-flare-2k",
+      "gpt-image-2.6-flare-4k",
+      "gpt-image-2.6-sunburst",
+      "gpt-image-2.6-sunburst-2k",
+      "gpt-image-2.6-sunburst-4k"
+    ],
+    "files": {
+      "references/API-ENDPOINT-GPTIMAGE.md": "645a151dc6e59450eb7048e3b85f52cbed452ea912a52d101996fd32aa9a188a",
+      "openspec/changes/archive/2026-11-09-add-image-generation-mcp/provider-validation.md": "7c2d5e6a470bd2802918b00431749c075d6d770e9408520699fc6abfc2f85270"
+    },
+    "routes": {
+      "images": "/v1/images/generations",
+      "flux": "/v1/images/generations",
+      "chat": "/v1/chat/completions"
+    },
+    "image_wire_overrides": {
+      "gpt-image-2.6-flare-4k": "gpt-image-2.6-flare"
+    }
+  }
+}
