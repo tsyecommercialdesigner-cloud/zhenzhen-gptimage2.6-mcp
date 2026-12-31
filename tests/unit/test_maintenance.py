@@ -15,7 +15,7 @@ def instance(tmp_path, monkeypatch):
     media.mkdir()
     (media / "legacy.json").write_text("{}")
     monkeypatch.setattr(m, "MEDIA", media)
-    (media / "release.txt").write_text("0.2.0")
+    (media / "release.txt").write_text("0.2.1")
     (media / "python.exe").write_bytes(b"app")
     exe = tmp_path / "setup.exe"
     exe.write_bytes(b"verified")

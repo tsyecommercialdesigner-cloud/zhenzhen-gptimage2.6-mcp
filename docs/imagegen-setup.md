@@ -1,6 +1,6 @@
-# zhenzhen-imagegen-mcp 安装与使用（v0.2.0 候选）
+# zhenzhen-imagegen-mcp 安装与使用（v0.2.1 源码版）
 
-当前尚未发布。v0.1.9 请使用[原版手册](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-imagegen-mcp/blob/v0.1.9/MANUAL.md)。此页仅供维护者核对 Git 源码安装和 CLI 兼容性。Windows 单文件交付请使用[根手册](../MANUAL.md)。此页供维护者准备新版，正式标签可用之前安装与升级检查应停止。GitHub 仓库已更名，已有安装保留原目录及 Host 别名。由维护者协助安装与恢复，成员不需自行处理备份或安全策略。遇发布者不符、策略阻止、文件冲突或版本不一致，请停止并联系维护者。
+以 [v0.2.1 正式发行页](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-imagegen-mcp/releases/tag/v0.2.1) 为准。页面不可用或仍为预发布时请停止。v0.1.9 请使用[原版手册](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-imagegen-mcp/blob/v0.1.9/MANUAL.md)。此页仅供维护者核对 Git 源码安装和 CLI 兼容性。Windows 单文件交付请使用[根手册](../MANUAL.md)。严禁在 v0.2.0 EXE 安装目录执行源码升级或覆盖文件。GitHub 仓库已更名，已有安装保留原目录及 Host 别名。由维护者协助安装与恢复，成员不需自行处理备份或安全策略。遇发布者不符、策略阻止、文件冲突或版本不一致，请停止并联系维护者。
 
 ## 1. 环境准备
 
@@ -34,12 +34,12 @@ git --version
 ```powershell
 $ErrorActionPreference = 'Stop'
 $ProjectDir = 'D:/MCP/zhenzhen-imagegen-mcp'
-$Release = Invoke-RestMethod 'https://api.github.com/repos/tsyecommercialdesigner-cloud/zhenzhen-imagegen-mcp/releases/tags/v0.2.0'
-if ($Release.draft -or $Release.prerelease -or $Release.tag_name -cne 'v0.2.0' -or $Release.target_commitish -notmatch '^[0-9a-f]{40}$') { throw '正式 Release 或完整提交不可用。' }
+$Release = Invoke-RestMethod 'https://api.github.com/repos/tsyecommercialdesigner-cloud/zhenzhen-imagegen-mcp/releases/tags/v0.2.1'
+if ($Release.draft -or $Release.prerelease -or $Release.tag_name -cne 'v0.2.1' -or $Release.target_commitish -notmatch '^[0-9a-f]{40}$') { throw '正式 Release 或完整提交不可用。' }
 $ExpectedCommit = $Release.target_commitish
 if (Test-Path -LiteralPath $ProjectDir) { throw '安装目录已存在，请使用升级步骤。' }
 New-Item -ItemType Directory -Path (Split-Path -Parent $ProjectDir) -Force | Out-Null
-git clone --branch v0.2.0 --single-branch 'https://github.com/tsyecommercialdesigner-cloud/zhenzhen-imagegen-mcp.git' $ProjectDir
+git clone --branch v0.2.1 --single-branch 'https://github.com/tsyecommercialdesigner-cloud/zhenzhen-imagegen-mcp.git' $ProjectDir
 if ($LASTEXITCODE -ne 0) { throw '克隆失败。' }
 $ActualCommit = git -C $ProjectDir rev-parse HEAD
 if ($LASTEXITCODE -ne 0 -or $ActualCommit -cne $ExpectedCommit) { throw '标签提交不匹配，停止安装。' }
@@ -205,7 +205,7 @@ uv --directory 'D:/MCP/zhenzhen-imagegen-mcp' run --no-sync zhenzhen-imagegen st
 
 `ready` 为可连接，`absent` 为未发现后台，`incompatible` 表示版本或配置不一致。Windows 后台通过 WMI 启动，并要求私有运行目录的所有者和 ACL 正确；失败时检查日志与权限，不要删除数据库或放宽访问控制。
 
-### 升级到 v0.2.0
+### 升级到 v0.2.1
 
 保留旧服务别名 `zhenzhen-gptimage2-6`、命令 `zhenzhen-gptimage`、配置目录和数据目录。多个 Host 保持同一配置。下方升级和回退示例按旧目录执行，其他安装请改为原路径。请先确认旧版队列已排空，保留配置、原件与同批 SQLite 备份。
 
@@ -214,17 +214,17 @@ uv --directory 'D:/MCP/zhenzhen-imagegen-mcp' run --no-sync zhenzhen-imagegen st
 ```powershell
 $ErrorActionPreference = 'Stop'
 $ProjectDir = 'D:/MCP/zhenzhen-gptimage2.6-mcp'
-$Release = Invoke-RestMethod 'https://api.github.com/repos/tsyecommercialdesigner-cloud/zhenzhen-imagegen-mcp/releases/tags/v0.2.0'
-if ($Release.draft -or $Release.prerelease -or $Release.tag_name -cne 'v0.2.0' -or $Release.target_commitish -notmatch '^[0-9a-f]{40}$') { throw '正式 Release 或完整提交不可用。' }
+$Release = Invoke-RestMethod 'https://api.github.com/repos/tsyecommercialdesigner-cloud/zhenzhen-imagegen-mcp/releases/tags/v0.2.1'
+if ($Release.draft -or $Release.prerelease -or $Release.tag_name -cne 'v0.2.1' -or $Release.target_commitish -notmatch '^[0-9a-f]{40}$') { throw '正式 Release 或完整提交不可用。' }
 $ExpectedCommit = $Release.target_commitish
 $Changes = git -C $ProjectDir status --porcelain
 if ($LASTEXITCODE -ne 0 -or $Changes) { throw '工作树不干净或无法读取，请先处理。' }
 $PreviousCommit = git -C $ProjectDir rev-parse HEAD
 if ($LASTEXITCODE -ne 0) { throw '无法读取当前版本。' }
 Write-Host "升级前提交：$PreviousCommit（请保存用于回滚）"
-git -C $ProjectDir fetch origin tag v0.2.0
+git -C $ProjectDir fetch origin tag v0.2.1
 if ($LASTEXITCODE -ne 0) { throw '获取标签失败。' }
-$TargetCommit = git -C $ProjectDir rev-parse 'refs/tags/v0.2.0^{commit}'
+$TargetCommit = git -C $ProjectDir rev-parse 'refs/tags/v0.2.1^{commit}'
 if ($LASTEXITCODE -ne 0 -or $TargetCommit -cne $ExpectedCommit) { throw '标签提交不匹配。' }
 git -C $ProjectDir switch --detach --no-overwrite-ignore $TargetCommit
 if ($LASTEXITCODE -ne 0) { throw '切换失败，请保留数据并检查。' }
