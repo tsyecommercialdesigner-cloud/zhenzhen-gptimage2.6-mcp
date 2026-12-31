@@ -62,7 +62,7 @@ async def test_isolated_upgrade_and_rollback_preserve_data(tmp_path):
         copy_project(root, new)
     config_dir.mkdir()
     env_file = config_dir / '.env'
-    env_file.write_text('ZHENZHEN_GPTIMAGEGEN_API_KEY=test-only\n', encoding='utf-8')
+    env_file.write_text('ZHENZHEN_GPTIMAGEGEN_API_KEY=test-only\nZHENZHEN_IMAGE_API_KEY=test-only\n', encoding='utf-8')
     env_hash = hashlib.sha256(env_file.read_bytes()).hexdigest()
     await asyncio.to_thread(sync_project, old)
     await asyncio.to_thread(sync_project, new)
@@ -75,10 +75,10 @@ async def test_isolated_upgrade_and_rollback_preserve_data(tmp_path):
     args = ['-m', 'zhenzhen_gptimage.mcp_api.main', '--config-dir', str(config_dir), '--data-dir', str(data_dir)]
     async with Client(StdioTransport(str(old_python), args, cwd=str(old), keep_alive=False)) as client:
         assert (await client.call_tool_mcp('get_task', {'task_id': original['task_id']})).structuredContent['data']['status'] == 'succeeded'
-        check = 'from pathlib import Path; from zhenzhen_gptimage.bootstrap.config import load_config; from zhenzhen_gptimage.mcp_api.shared_launch import ensure_shared_backend; import sys; c=Path(sys.argv[1]); d=Path(sys.argv[2]); ensure_shared_backend(load_config(c,d),c,timeout=2)'
+        check = 'from pathlib import Path; from zhenzhen_imagegen.bootstrap.composition import load_config; from zhenzhen_imagegen.runtime.shared_launch import ensure_shared_backend; import sys; c=Path(sys.argv[1]); d=Path(sys.argv[2]); ensure_shared_backend(load_config(c,d),c,timeout=2)'
         blocked = await asyncio.to_thread(subprocess.run, [str(new_python), '-c', check, str(config_dir), str(data_dir)],
                                           cwd=new, capture_output=True, text=True, timeout=15)
-        assert blocked.returncode != 0
+        assert blocked.returncode != 0 and "ModuleNotFoundError" not in blocked.stderr, blocked.stderr
     old_control = [str(old_python), '-m', 'zhenzhen_gptimage.mcp_api.backend_control', 'stop',
                    '--config-dir', str(config_dir), '--data-dir', str(data_dir)]
     stopped = await asyncio.to_thread(subprocess.run, old_control, cwd=old, capture_output=True, text=True, timeout=20)
@@ -95,9 +95,9 @@ async def test_isolated_upgrade_and_rollback_preserve_data(tmp_path):
     assert stopped.returncode == 0, stopped.stderr
     # The control command acknowledges shutdown; poll the directory lock, not a PID.
     await wait_for_directory_release(data_dir)
-    # The old release rejects schema v3. Restore the pre-upgrade snapshot;
+    # The old release rejects schema v5. Restore the pre-upgrade snapshot;
     # switching code alone is not a valid database rollback.
-    snapshots = list(data_dir.glob('state.sqlite3.v2-backup-*.sqlite3'))
+    snapshots = list(data_dir.glob('backups/*-v2-to-v5/state.sqlite3'))
     assert len(snapshots) == 1
     with sqlite3.connect(snapshots[0]) as source, sqlite3.connect(data_dir / 'state.sqlite3') as target:
         source.backup(target)
@@ -111,4 +111,4 @@ async def test_isolated_upgrade_and_rollback_preserve_data(tmp_path):
     assert stopped.returncode == 0, stopped.stderr
     await wait_for_directory_release(data_dir)
     assert hashlib.sha256(env_file.read_bytes()).hexdigest() == env_hash
-    assert hashlib.sha256((data_dir / 'old.png').read_bytes()).hexdigest() == original['sha256']
+    assert hashlib.sha256((data_dir / 'images' / (original['task_id']+'.0.png')).read_bytes()).hexdigest() == original['sha256']

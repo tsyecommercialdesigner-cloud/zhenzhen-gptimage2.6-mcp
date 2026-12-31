@@ -36,7 +36,9 @@ async def main():
     request=GenerationRequest(idempotency_key='legacy',family='flare',prompt='cup',width=32,height=32)
     snapshot=create_snapshot(request,final_prompt='cup',reference_hashes=())
     _,ids=await worker.run(accept_batch,[request],[snapshot],1000)
-    image=root/'old.png'; Image.new('RGB',(32,32),'blue').save(image); raw=image.read_bytes()
+    # v0.1.2 publishes into images/ (artifacts/output.py), never the data root.
+    (root/'images').mkdir(exist_ok=True)
+    image=root/'images'/f'{ids[0]}.0.png'; Image.new('RGB',(32,32),'blue').save(image); raw=image.read_bytes()
     await worker.run(lambda db:db.execute('INSERT INTO image_artifacts VALUES (?,?,?,?,?,?,?,?,?,?)',
         (ids[0],0,str(image),hashlib.sha256(raw).hexdigest(),'image/png',len(raw),32,32,None,1000)))
     await worker.run(lambda db:db.execute("UPDATE tasks SET status='succeeded' WHERE task_id=?",(ids[0],)))
@@ -66,7 +68,7 @@ async def test_legacy_install_data_remains_queryable(tmp_path, monkeypatch):
         assert task['data']['status'] == 'succeeded'
         assert template['data']['content'] == 'Legacy'
         assert image['data']['sha256'] == fixture['sha256']
-        assert hashlib.sha256((root / 'old.png').read_bytes()).hexdigest() == fixture['sha256']
+        assert hashlib.sha256((root / 'images' / (fixture['task_id']+'.0.png')).read_bytes()).hexdigest() == fixture['sha256']
     finally:
         await request_stop(endpoint, endpoint.identity)
         for _ in range(200):
