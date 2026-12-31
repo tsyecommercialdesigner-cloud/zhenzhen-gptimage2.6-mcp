@@ -119,3 +119,24 @@ def test_candidate_evidence_matches_release_reader():
     assert 'pr-candidate-v1' in reader
     assert 'pr-candidate-v1' in steps[names.index(required[0])]['run']
     assert steps[names.index(required[1])]['with']['path'].endswith('/candidate.json')
+
+def test_powershell_test_runner_preserves_arguments():
+    script = """
+    $ErrorActionPreference = 'Stop'
+    . ./scripts/ci/project.ps1
+    $scratch = $env:TEMP
+    $python = { ConvertTo-Json -InputObject $args -Compress }
+    foreach ($owner in $false, $true) {
+        Invoke-ProjectTests 'report.xml' @('first.py', 'second.py') -Owner:$owner
+    }
+    """
+    output = subprocess.check_output(
+        ['pwsh', '-NoProfile', '-NonInteractive', '-Command', script],
+        cwd=Path(__file__).resolve().parents[1],
+        text=True,
+    )
+    normal, owner = map(json.loads, output.splitlines())
+    assert normal[:3] == ['-m', 'pytest', '-q']
+    assert owner[:2] == ['tests/run_windows_ci.py', '-q']
+    for args in (normal, owner):
+        assert args[-2:] == ['first.py', 'second.py']

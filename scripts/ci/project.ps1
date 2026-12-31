@@ -30,7 +30,7 @@ function Initialize-ProjectChecks {
 }
 
 function Invoke-ProjectTests([string]$Report, [string[]]$Cases, [switch]$Owner) {
-    $runner = if ($Owner) { @('tests/run_windows_ci.py') } else { @('-m','pytest') }
+    [string[]]$runner = if ($Owner) { @('tests/run_windows_ci.py') } else { @('-m','pytest') }
     # POSIX chmod has no equivalent in the Windows ACL suite.
     $temp = Join-Path $scratch ([guid]::NewGuid().ToString())
     & $python @runner -q -p no:cacheprovider "--basetemp=$temp" "--junitxml=$Report" --deselect=tests/test_discovery.py::test_refuses_to_read_unprotected_file @Cases
