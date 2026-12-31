@@ -1,0 +1,30 @@
+{
+  "source": "https://www.zzai.app/docs/upload.html",
+  "evidence": "synthetic",
+  "success": {
+    "status": 200,
+    "body": {
+      "url": "https://fixtures.invalid/example.png?signature=example",
+      "file_type": "image",
+      "size": 3490,
+      "expires_in": 86400
+    }
+  },
+  "rate_limit": {
+    "status": 429,
+    "body": null
+  },
+  "ordinary_multi_image": {
+    "complete_list_path": "data.data.content.image_urls",
+    "source": "refactor-image-provider-contracts/round1.md",
+    "samples": [10, 11],
+    "round2a": {"source": "refactor-image-provider-contracts/round2a-results.md", "samples": ["A1", "A2", "A3", "A4", "A5"]},
+    "verified_combinations": [
+      {"model":"zhenzhen-image-g-v2.5-flare","n":2,"size":"1:1","resolution":"1k","output_format":"png","quality":"low"},
+      {"model":"zhenzhen-image-g-v2.5-sunburst","n":2,"size":"1:1","resolution":"1k","output_format":"png","quality":"low"},
+      {"model":"zhenzhen-image-g-v2.6-flare","n":2,"size":"1:1","resolution":"1k","output_format":"png","quality":"medium"},
+      {"model":"zhenzhen-image-g-v2.6-sunburst","n":2,"size":"1:1","resolution":"1k","output_format":"png","quality":"medium"},
+      {"model":"zhenzhen-image-nb-2-lite","n":2,"size":"16:9","resolution":"1k"}
+    ]
+  }
+}

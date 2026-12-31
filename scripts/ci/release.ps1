@@ -102,9 +102,9 @@ try {
         $script:scratch = (New-Item -ItemType Directory -Path (Join-Path ([IO.Path]::GetTempPath()) ('zz-ci-' + [guid]::NewGuid().ToString('N')))).FullName
         Initialize-ProjectChecks
         & $python -I scripts/ci/packages.py version $env:RELEASE_TAG
-        uvx --from ruff==0.16.5 ruff format --check scripts/ci
-        uvx --from ruff==0.16.5 ruff check scripts/ci
-        uvx --from pyright==1.1.407 pyright --pythonpath $python scripts/ci
+        uvx --from ruff==0.16.5 ruff format --check scripts/ci installer
+        uvx --from ruff==0.16.5 ruff check scripts/ci installer
+        uvx --from pyright==1.1.407 pyright --pythonpath $python scripts/ci installer
         & $python -m compileall -q src
         Invoke-Check 'default token ACL' -Test {
             param($Report)
@@ -125,12 +125,14 @@ try {
         # 仅构建一次。将待验收的附件放入 $env:RELEASE_DIR，不写入测试报告。
         uv build --no-create-gitignore --out-dir $env:RELEASE_DIR
         & $python -I scripts/ci/packages.py inspect $env:RELEASE_DIR
+        & $python -I installer/build.py $env:RELEASE_DIR
+        & $python -I scripts/ci/packages.py delivery $env:RELEASE_DIR
     }
     $before = Get-PackageHashes
     Invoke-Check 'e2e' -Test {
         param($Report)
         # 对这批发行物实测用户流程，包括项目适用的安装、更新和恢复。
-        Invoke-ProjectTests $Report @('scripts/ci/package_e2e.py','tests/test_shared_install_upgrade.py','tests/test_local_end_to_end.py') -Owner
+        Invoke-ProjectTests $Report @('installer/check_delivery.py','scripts/ci/package_e2e.py','tests/test_shared_install_upgrade.py','tests/test_local_end_to_end.py') -Owner
     }
     Invoke-Check 'regression' -Test {
         param($Report)

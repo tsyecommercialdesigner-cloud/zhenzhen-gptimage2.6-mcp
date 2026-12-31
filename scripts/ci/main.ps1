@@ -67,6 +67,20 @@ try {
         param($Report)
         Invoke-ProjectTests $Report @(
             'tests/test_contracts.py',
+            'tests/contract/test_provider_baseline.py',
+            'tests/contract/test_contract_diff.py',
+            'tests/contract/test_planning.py',
+            'tests/contract/test_wire_roundtrip.py',
+            'tests/contract/test_provider_ports.py',
+            'tests/contract/test_provider_transport.py',
+            'tests/contract/test_scheduling.py',
+            'tests/contract/test_artifact_pipeline.py',
+            'tests/contract/test_desktop.py',
+            'tests/contract/test_p6_local.py',
+            'tests/contract/test_agent_contract.py',
+            'tests/contract/test_contract_replay.py',
+            'tests/contract/test_authorization_record.py',
+            'tests/contract/test_sql_authorization.py',
             'tests/test_mcp_surface.py',
             'tests/test_async_provider.py',
             'tests/test_new_image_formats.py'
@@ -75,7 +89,11 @@ try {
     Invoke-Check 'integration' -Test {
         param($Report)
         Invoke-ProjectTests $Report @(
+            'tests/contract/test_sql_state.py',
+            'tests/contract/test_network_policy.py',
+            'tests/contract/test_v5_migration.py',
             'tests/test_shared_stdio_integration.py',
+            'tests/test_shared_launch.py',
             'tests/test_async_recovery_integration.py',
             'tests/test_shared_queue_integration.py',
             'tests/test_private_runtime.py',

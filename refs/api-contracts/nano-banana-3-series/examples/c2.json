@@ -1,0 +1,92 @@
+{
+  "case": "C2",
+  "provider": "apiSeedanceNz",
+  "request_source": "wire",
+  "request_body": {
+    "model": "zhenzhen-image-nb-3-layer-decomposition-lowprice",
+    "images": [
+      "https://assets.example.invalid/C2/reference.png"
+    ],
+    "metadata": {
+      "resolution": "2K",
+      "num_layers": 3
+    }
+  },
+  "upload": {
+    "endpoint": "POST /v1/files/upload",
+    "http_status": 200,
+    "response": {
+      "url": "https://assets.example.invalid/C2/reference.png",
+      "file_type": "image",
+      "size": 54043,
+      "expires_in": 86400
+    }
+  },
+  "estimate": {
+    "endpoint": "POST /v1/image/generations/estimate",
+    "http_status": 200,
+    "response": {
+      "object": "price_estimate",
+      "model": "zhenzhen-image-nb-3-layer-decomposition-lowprice",
+      "estimate_available": true,
+      "amount": "0.5",
+      "currency": "¥",
+      "approximate": false,
+      "confidence": "exact",
+      "basis": "fixed"
+    }
+  },
+  "submit": {
+    "endpoint": "POST /v1/image/generations",
+    "http_status": 200,
+    "response": {
+      "id": "example-C2",
+      "task_id": "example-C2",
+      "model": "zhenzhen-image-nb-3-layer-decomposition-lowprice",
+      "status": "queued"
+    }
+  },
+  "query": {
+    "endpoint": "GET /v1/image/generations/{task_id}",
+    "response": {
+      "data": {
+        "id": 1032,
+        "task_id": "example-C2",
+        "status": "SUCCESS",
+        "progress": "100%",
+        "usage": {
+          "amount": "0.5",
+          "currency": "¥"
+        },
+        "data": {
+          "id": "example-C2",
+          "model": "zhenzhen-image-nb-3-layer-decomposition-lowprice",
+          "status": "succeeded",
+          "content": {
+            "image_urls": [
+              "https://results.example.invalid/C2/0",
+              "https://results.example.invalid/C2/1",
+              "https://results.example.invalid/C2/2"
+            ],
+            "image_url": "https://results.example.invalid/C2/0",
+            "layers": [
+              {
+                "url": "https://results.example.invalid/C2/0",
+                "zindex": 0
+              },
+              {
+                "url": "https://results.example.invalid/C2/1",
+                "zindex": 1
+              },
+              {
+                "url": "https://results.example.invalid/C2/2",
+                "zindex": 2
+              }
+            ]
+          }
+        },
+        "result_url": "https://results.example.invalid/C2/0"
+      }
+    }
+  }
+}

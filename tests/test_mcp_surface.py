@@ -154,11 +154,11 @@ async def test_unknown_submission_guidance_does_not_resubmit():
         assert backend.calls == 1
 
 @pytest.mark.asyncio
-async def test_stdio_discovery_and_fail_closed(tmp_path):
+async def test_stdio_discovery_and_fail_closed(tmp_path, legacy_env):
     from fastmcp.client.transports import PythonStdioTransport
     script = tmp_path / 'server.py'
     script.write_text("from zhenzhen_gptimage.mcp_api.server import create_server\ncreate_server().run(transport='stdio', show_banner=False)\n", encoding='utf-8')
-    async with Client(PythonStdioTransport(script)) as client:
+    async with Client(PythonStdioTransport(script, env=legacy_env)) as client:
         tools = await client.list_tools()
         assert {tool.name for tool in tools} == set(TOOL_INPUTS)
         generate = next(tool for tool in tools if tool.name == 'generate_image')

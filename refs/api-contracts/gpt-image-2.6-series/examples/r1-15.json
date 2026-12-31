@@ -1,0 +1,29 @@
+{
+  "case": "R1-15",
+  "provider": "aiT8starOrg",
+  "request_source": "snapshot_reconstruction",
+  "request_body": {
+    "model": "gpt-image-2.6-flare",
+    "prompt": "蓝色陶瓷杯白底商品图。",
+    "size": "1024x1024"
+  },
+  "submit": {
+    "endpoint": "POST /v1/images/generations",
+    "http_status": 200,
+    "response": {
+      "model": "gpt-image-2.6-flare",
+      "data": [
+        {
+          "url": "https://results.example.invalid/R1-15/0.png"
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 0,
+        "completion_tokens": 0,
+        "total_tokens": 1788,
+        "input_tokens": 32,
+        "output_tokens": 1756
+      }
+    }
+  }
+}

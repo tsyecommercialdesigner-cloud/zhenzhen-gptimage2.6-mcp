@@ -24,7 +24,7 @@ from zhenzhen_gptimage.providers.t8_star.client import ProviderError
 
 
 @pytest.mark.asyncio
-async def test_shared_capacity_idempotency_and_template_snapshot(tmp_path):
+async def test_shared_capacity_idempotency_and_template_snapshot(tmp_path, legacy_env):
     release, six = asyncio.Event(), asyncio.Event()
     image = BytesIO()
     Image.new('RGB', (32, 32), 'blue').save(image, 'PNG')
@@ -64,8 +64,8 @@ async def test_shared_capacity_idempotency_and_template_snapshot(tmp_path):
     pending = []
     try:
         async with AsyncExitStack() as stack:
-            first = await stack.enter_async_context(Client(PythonStdioTransport(script)))
-            second = await stack.enter_async_context(Client(PythonStdioTransport(script)))
+            first = await stack.enter_async_context(Client(PythonStdioTransport(script, env=legacy_env)))
+            second = await stack.enter_async_context(Client(PythonStdioTransport(script, env=legacy_env)))
             saved = await first.call_tool_mcp('save_prompt_template', {
                 'code': 'product', 'content': 'Old {{item}}',
                 'variables': [{'name': 'item', 'required': True}]})
@@ -119,7 +119,7 @@ async def test_shared_capacity_idempotency_and_template_snapshot(tmp_path):
 
 
 @pytest.mark.asyncio
-async def test_backoff_releases_shared_slot_for_another_client(tmp_path, monkeypatch):
+async def test_backoff_releases_shared_slot_for_another_client(tmp_path, legacy_env, monkeypatch):
     attempts = []
     failed = asyncio.Event()
     image = BytesIO()
@@ -152,8 +152,8 @@ async def test_backoff_releases_shared_slot_for_another_client(tmp_path, monkeyp
     pending = None
     try:
         async with AsyncExitStack() as stack:
-            first = await stack.enter_async_context(Client(PythonStdioTransport(script)))
-            second = await stack.enter_async_context(Client(PythonStdioTransport(script)))
+            first = await stack.enter_async_context(Client(PythonStdioTransport(script, env=legacy_env)))
+            second = await stack.enter_async_context(Client(PythonStdioTransport(script, env=legacy_env)))
             def req(key):
                 return {'request': {'idempotency_key': key, 'family': 'flare', 'width': 32,
                                     'height': 32, 'prompt': key}}

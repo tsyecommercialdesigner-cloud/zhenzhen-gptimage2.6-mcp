@@ -53,7 +53,7 @@ class Provider:
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize('unknown', [False, True])
-async def test_remote_id_and_uncertain_submission_across_clients(tmp_path, unknown):
+async def test_remote_id_and_uncertain_submission_across_clients(tmp_path, legacy_env, unknown):
     worker = DatabaseWorker(tmp_path / 'state.sqlite3')
     limits = Limits(free_disk_bytes=1)
     materializer = ArtifactMaterializer(tmp_path, limits=limits)
@@ -73,8 +73,8 @@ async def test_remote_id_and_uncertain_submission_across_clients(tmp_path, unkno
             'execution_mode': 'async'}
     try:
         async with AsyncExitStack() as stack:
-            first = await stack.enter_async_context(Client(PythonStdioTransport(script)))
-            second = await stack.enter_async_context(Client(PythonStdioTransport(script)))
+            first = await stack.enter_async_context(Client(PythonStdioTransport(script, env=legacy_env)))
+            second = await stack.enter_async_context(Client(PythonStdioTransport(script, env=legacy_env)))
             response = await first.call_tool_mcp('generate_image', {'request': {
                 **base, 'idempotency_key': 'one', 'prompt': 'first'}})
             task_id = response.structuredContent['data']['task_id']

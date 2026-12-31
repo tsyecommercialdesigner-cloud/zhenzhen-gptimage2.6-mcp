@@ -1,10 +1,12 @@
-# Zhenzhen GPT Image 2.6 MCP
+# zhenzhen-imagegen-mcp
 
-本地 stdio MCP Server，为支持 MCP 的 Agent 提供电商图像生成、任务查询、本地保存和提示词模板。默认供应商为 t8-star；调用生成接口可能收费。GIF 原件保留动画，SVG 原件保留矢量内容；各格式的已验证范围见[手册](MANUAL.md)。
+本地 stdio MCP Server，为支持 MCP 的 Agent 提供电商图像生成、任务查询、本地保存和提示词模板。v0.2.0 开发版默认使用 apiSeedanceNz（`ZHENZHEN_IMAGE_API_KEY`），保留 aiT8starOrg 的六个型号及旧密钥，服务之间不会自动改投。调用生成接口可能收费。GIF 原件保留动画，SVG 原件保留矢量内容；各格式的已验证范围见[手册](MANUAL.md)。
 
-Windows 默认安装位置为 `D:\MCP\zhenzhen-gptimage2.6-mcp`。项目使用 Python 3.12.14 和 uv；准备有效凭据后，按[手册的初始化步骤](MANUAL.md#2-项目初始化)从 GitHub Release 中确认标签和提交后安装。工作树中的未提交实现不等同于已发布版本；请勿凭包版本号推测标签。
+Windows x64 使用[单文件安装与维护手册](MANUAL.md)，新目录为 `D:\MCP\zhenzhen-imagegen-mcp`。v0.2.0 尚未发布，正式发行前继续使用 [v0.1.9 安装说明](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-imagegen-mcp/blob/v0.1.9/MANUAL.md)。已有安装保留原路径、配置与 Host 别名。
 
-完整说明：[MANUAL.md](MANUAL.md)；正式版：[v0.1.9](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-gptimage2.6-mcp/releases/tag/v0.1.9)；发行入口：[GitHub Releases](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-gptimage2.6-mcp/releases)。
+维护者可查阅[源码兼容流程](docs/imagegen-setup.md)和[离线维护设计](installer/README.md)。
+
+完整说明：[MANUAL.md](MANUAL.md)；正式版：[v0.1.9](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-imagegen-mcp/releases/tag/v0.1.9)；发行入口：[GitHub Releases](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-imagegen-mcp/releases)。
 
 共享本地后台允许多个 stdio 接入进程使用同一数据目录；三个 Desktop 的实际验收范围见[共享后台验收记录](docs/shared-backend-validation.md)。
 

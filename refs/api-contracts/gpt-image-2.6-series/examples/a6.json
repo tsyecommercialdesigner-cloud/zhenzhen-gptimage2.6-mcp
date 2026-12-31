@@ -1,0 +1,50 @@
+{
+  "case": "A6",
+  "provider": "apiSeedanceNz",
+  "request_source": "wire",
+  "request_body": {
+    "model": "zhenzhen-image-g-v2.6-lowprice",
+    "prompt": "为海报中的杯子添加循环蒸汽。",
+    "images": [
+      "https://assets.example.invalid/A6/reference.png"
+    ],
+    "output_format": "gif",
+    "size": "auto",
+    "metadata": {
+      "resolution": "1k"
+    }
+  },
+  "upload": {
+    "endpoint": "POST /v1/files/upload",
+    "http_status": 200,
+    "response": {
+      "url": "https://assets.example.invalid/A6/reference.png",
+      "file_type": "image",
+      "size": 54043,
+      "expires_in": 86400
+    }
+  },
+  "estimate": {
+    "endpoint": "POST /v1/image/generations/estimate",
+    "http_status": 200,
+    "response": {
+      "object": "price_estimate",
+      "model": "zhenzhen-image-g-v2.6-lowprice",
+      "estimate_available": true,
+      "amount": "0.044",
+      "currency": "¥",
+      "approximate": false,
+      "confidence": "exact",
+      "basis": "fixed"
+    }
+  },
+  "submit": {
+    "endpoint": "POST /v1/image/generations",
+    "http_status": 400,
+    "response": {
+      "code": "invalid_parameter",
+      "message": "gif requires text-only generation",
+      "data": null
+    }
+  }
+}

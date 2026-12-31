@@ -1,0 +1,1056 @@
+openapi: 3.1.0
+info:
+  title: Nano Banana 2、2.1、Pro、Lite 与 Flash 图片任务 API
+  version: 2.0.0
+  description: |
+    七款均支持文生图与参考图编辑。宽高比可用 size、metadata.ratio 或 metadata.size，建议只传一种。分辨率使用 metadata.resolution，默认 1k。虽然字段提示提到内嵌图片，本项目统一使用上传返回的公网链接。
+
+    1. 需要参考图时，先逐张调用 [上传接口](../../upload/openapi.yaml)（POST /v1/files/upload，multipart/form-data 字段 `file`）。支持 JPG、JPEG、PNG、WEBP。将响应中的完整 `url`（含签名参数）按顺序放入 `images` 数组，24 小时内提交。纯文生图无需上传。
+    2. 用 Bearer API Key 提交 JSON，记录返回的 task_id 或 id。请将示例素材链接替换为上传返回的公网直链。任务 ID 和金额仅作示例。
+    3. 将任务 ID 赋给 TASK_ID，用同一密钥每 3–5 秒查询一次，成功后立即下载。两款低价版请在 2 小时内下载，其他型号约 24 小时有效。提交超时可能已创建任务，若收到 X-Task-Id 响应头，请先用它查询，避免重复提交。查询超时可继续查询原任务。
+
+    **可选模型**（点击型号，打开 API 标签页）
+
+    - [`zhenzhen-image-nb-2.1`](https://api.seedance.nz/pricing/zhenzhen-image-nb-2.1)  2.1 标准版
+    - [`zhenzhen-image-nb-2.1-lowprice`](https://api.seedance.nz/pricing/zhenzhen-image-nb-2.1-lowprice)  2.1 低价版
+    - [`zhenzhen-image-nb-pro-lowprice`](https://api.seedance.nz/pricing/zhenzhen-image-nb-pro-lowprice)  Pro 低价版
+    - [`zhenzhen-image-nb-2`](https://api.seedance.nz/pricing/zhenzhen-image-nb-2)  Nano Banana 2
+    - [`zhenzhen-image-nb-2-lite`](https://api.seedance.nz/pricing/zhenzhen-image-nb-2-lite)  Nano Banana Lite
+    - [`zhenzhen-image-nb-flash`](https://api.seedance.nz/pricing/zhenzhen-image-nb-flash)  Nano Banana Flash
+    - [`zhenzhen-image-nb-pro`](https://api.seedance.nz/pricing/zhenzhen-image-nb-pro)  Pro 标准版
+externalDocs:
+  description: Nano Banana 2、2.1、Pro、Lite 与 Flash 模型说明
+  url: https://api.seedance.nz/docs/nano-banana-2.html
+servers:
+  - url: https://api.seedance.nz
+security:
+  - bearerAuth: []
+paths:
+  /v1/image/generations:
+    post:
+      operationId: createNanoBanana2Task
+      summary: 提交图片任务
+      description: |
+        提交后异步执行。路径中的 image 为单数。返回任务 ID 后请轮询查询接口。
+
+        可选的[提示词优化](https://api.seedance.nz/docs/prompt-enhancement.html)默认关闭。启用时请传非空 prompt。优化按实际 Token 用量独立计费，有参考图时还计入多模态处理用量。优化失败不会调用生成模型或收取生成费，生成失败不退已发生的优化费。风格 ID 可通过 GET /api/visual-styles 获取。
+
+        以下 Bash 示例使用本系列的首个请求，执行会提交计费任务。
+
+        ```bash
+        curl -sS https://api.seedance.nz/v1/image/generations \
+          -H "Authorization: Bearer $SEEDANCE_API_KEY" -H "Content-Type: application/json" \
+          --data-binary '{"model": "zhenzhen-image-nb-2.1", "prompt": "白色陶瓷茶壶放在橡木桌上，柔和的侧光，背景简洁。", "n": 1, "size": "1:1", "metadata": {"resolution": "1k"}}'
+        ```
+      externalDocs:
+        url: https://api.seedance.nz/docs/create-image.html
+      parameters:
+        - $ref: '#/components/parameters/UserAgent'
+        - name: X-Max-Cost
+          in: header
+          description: 可选的预估金额上限，与 usage.currency 同币种。超限或无法预估时拒绝提交，最终实扣可能与预估不同。
+          schema:
+            type: number
+            minimum: 0
+          example: 5
+        - name: Idempotency-Key
+          in: header
+          description: 标识同一请求。已有任务时返回原任务，避免重复优化和计费。
+          schema:
+            type: string
+      requestBody:
+        $ref: '#/components/requestBodies/ImageTask'
+      responses:
+        "200":
+          description: 已受理，尚未完成生成。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Submission'
+              examples:
+                queued:
+                  summary: 任务已入队
+                  value:
+                    id: task_example_001
+                    task_id: task_example_001
+                    status: queued
+                    model: zhenzhen-image-nb-2.1
+                    created_at: 1783717700
+          headers:
+            X-Prompt-Enhanced:
+              description: 提示词优化成功时返回 true。
+              schema:
+                type: boolean
+            X-Prompt-Enhancement-Quota:
+              description: 本次优化扣除的额度。
+              schema:
+                type: string
+          links:
+            pollByTaskId:
+              operationId: getNanoBanana2Task
+              parameters:
+                task_id: $response.body#/task_id
+              description: 使用 task_id 查询；若仅返回 id 则改用该值。
+        "400":
+          description: 参数缺失或无效。设置 X-Max-Cost 时还可能返回 invalid_max_cost、estimate_exceeds_max_cost 或 estimate_unavailable，此时不会创建任务。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RequestError'
+              example:
+                code: invalid_request
+                message: model is required
+        "401":
+          description: 缺少有效的 Authorization 请求头。
+        "403":
+          description: 入口可能返回非 JSON 页面及错误码 1010。请检查 User-Agent。
+        "503":
+          description: 模型不存在或没有可用渠道。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModelError'
+              example:
+                error:
+                  code: model_not_found
+                  message: No available channel for model
+        "502":
+          description: 提示词优化模型调用失败（prompt_enhancement_failed）。
+        "504":
+          description: 提示词优化超时（prompt_enhancement_timeout）。
+  /v1/image/generations/{task_id}:
+    get:
+      operationId: getNanoBanana2Task
+      summary: 查询图片任务状态与结果
+      description: |
+        当 data.status 为 SUCCESS 或 completed 时任务成功，为 FAILURE 或 failed 时任务失败。遇到任一终态即停止轮询。
+
+        成功时从 data.result_url 读取主图，也可查看 data.data.content.image_url。失败时检查 data.fail_reason。Lite 多张输出时完整列表的字段路径未明确。
+
+        ```bash
+        curl -sS "https://api.seedance.nz/v1/image/generations/${TASK_ID}" \
+          -H "Authorization: Bearer $SEEDANCE_API_KEY"
+        ```
+      externalDocs:
+        url: https://api.seedance.nz/docs/get-image.html
+      parameters:
+        - $ref: '#/components/parameters/UserAgent'
+        - name: task_id
+          in: path
+          required: true
+          schema:
+            type: string
+            description: 任务标识，原样用于查询。
+            minLength: 1
+          example: task_example_001
+      responses:
+        "200":
+          description: 查询成功，检查 data.status 判断任务状态。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskResponse'
+              examples:
+                running:
+                  summary: 生成中
+                  value:
+                    code: success
+                    data:
+                      task_id: task_example_001
+                      status: IN_PROGRESS
+                      progress: 50%
+                success:
+                  summary: 生成成功
+                  value:
+                    code: success
+                    data:
+                      task_id: task_example_001
+                      status: SUCCESS
+                      progress: 100%
+                      result_url: https://cdn.example.com/result.png
+                      usage:
+                        amount: 0.5
+                        currency: CNY
+                failure:
+                  summary: 任务失败
+                  value:
+                    code: success
+                    data:
+                      task_id: task_example_001
+                      status: FAILURE
+                      fail_reason: Reference image unavailable
+        "401":
+          description: 缺少有效的 Authorization 请求头。
+        "403":
+          description: 入口可能返回非 JSON 页面及错误码 1010。请检查 User-Agent。
+  /v1/image/generations/estimate:
+    post:
+      operationId: estimateNanoBanana2Cost
+      summary: 预估图片任务费用
+      description: 使用与提交相同的请求体。预估不含提示词优化费用。预估免费，不创建任务、不预扣余额。每个账户每分钟最多预估 120 次。
+      externalDocs:
+        url: https://api.seedance.nz/docs/price-estimate.html
+      parameters:
+        - $ref: '#/components/parameters/UserAgent'
+      requestBody:
+        $ref: '#/components/requestBodies/ImageTask'
+      responses:
+        "200":
+          description: 预估结果。无法预估时不返回 amount。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PriceEstimate'
+              examples:
+                estimate:
+                  summary: 预估金额示意
+                  value:
+                    object: price_estimate
+                    model: zhenzhen-image-nb-2.1
+                    estimate_available: true
+                    amount: 0.5
+                    currency: CNY
+                    approximate: true
+                    confidence: high
+                    basis: history
+                unavailable:
+                  summary: 仅能在生成完成后结算
+                  value:
+                    object: price_estimate
+                    model: zhenzhen-image-nb-2.1
+                    estimate_available: false
+        "400":
+          description: 参数缺失或无效。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RequestError'
+              example:
+                code: invalid_request
+                message: model is required
+        "401":
+          description: 缺少有效的 Authorization 请求头。
+        "403":
+          description: 入口可能返回非 JSON 页面及错误码 1010。请检查 User-Agent。
+        "503":
+          description: 模型不存在或没有可用渠道。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModelError'
+              example:
+                error:
+                  code: model_not_found
+                  message: No available channel for model
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      description: 使用服务商控制台创建的 API Key。
+      scheme: bearer
+  parameters:
+    UserAgent:
+      name: User-Agent
+      in: header
+      description: 建议使用明确的客户端标识，避免部分 HTTP 库的默认值被拦截。
+      schema:
+        type: string
+      example: my-app/1.0
+  requestBodies:
+    ImageTask:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ImageRequest'
+          examples:
+            Standard21Create:
+              summary: 2.1 标准版文生图
+              value:
+                model: zhenzhen-image-nb-2.1
+                prompt: 白色陶瓷茶壶放在橡木桌上，柔和的侧光，背景简洁。
+                n: 1
+                size: "1:1"
+                metadata:
+                  resolution: 1k
+            Standard21Edit:
+              summary: 2.1 标准版编辑
+              value:
+                model: zhenzhen-image-nb-2.1
+                prompt: 把茶壶改为蓝色，保留原来的形状和光影。
+                images:
+                  - https://cdn.example.com/uploads/teapot.png
+                size: auto
+                metadata:
+                  resolution: 2k
+            Low21Create:
+              summary: 2.1 低价版文生图
+              value:
+                model: zhenzhen-image-nb-2.1-lowprice
+                prompt: 白色陶瓷茶壶放在橡木桌上，柔和的侧光，背景简洁。
+                n: 1
+                size: "1:1"
+                metadata:
+                  resolution: 1k
+            Low21Edit:
+              summary: 2.1 低价版编辑
+              value:
+                model: zhenzhen-image-nb-2.1-lowprice
+                prompt: 将第一张图里的茶壶放到第二张图的桌上。
+                images:
+                  - https://cdn.example.com/uploads/teapot.png
+                  - https://cdn.example.com/uploads/table.png
+                size: "1:1"
+                metadata:
+                  resolution: 4k
+            LowProCreate:
+              summary: Pro 低价版文生图
+              value:
+                model: zhenzhen-image-nb-pro-lowprice
+                prompt: 白色陶瓷茶壶放在橡木桌上，柔和的侧光，背景简洁。
+                n: 1
+                size: "1:1"
+                metadata:
+                  resolution: 1k
+            LowProEdit:
+              summary: Pro 低价版编辑
+              value:
+                model: zhenzhen-image-nb-pro-lowprice
+                prompt: 将第一张图里的茶壶放到第二张图的桌上。
+                images:
+                  - https://cdn.example.com/uploads/teapot.png
+                  - https://cdn.example.com/uploads/table.png
+                size: "1:1"
+                metadata:
+                  resolution: 4k
+            Banana2:
+              summary: Nano Banana 2
+              value:
+                model: zhenzhen-image-nb-2
+                prompt: 白色陶瓷茶壶放在橡木桌上，柔和的侧光，背景简洁。
+                n: 1
+                size: "16:9"
+                metadata:
+                  resolution: 1k
+            Lite:
+              summary: Nano Banana Lite
+              value:
+                model: zhenzhen-image-nb-2-lite
+                prompt: 白色陶瓷茶壶放在橡木桌上，柔和的侧光，背景简洁。
+                n: 2
+                size: "16:9"
+                metadata:
+                  resolution: 1k
+            Flash:
+              summary: Nano Banana Flash
+              value:
+                model: zhenzhen-image-nb-flash
+                prompt: 白色陶瓷茶壶放在橡木桌上，柔和的侧光，背景简洁。
+                n: 1
+                size: "16:9"
+                metadata:
+                  resolution: 1k
+            Pro:
+              summary: Nano Banana Pro
+              value:
+                model: zhenzhen-image-nb-pro
+                prompt: 白色陶瓷茶壶放在橡木桌上，柔和的侧光，背景简洁。
+                n: 1
+                size: "16:9"
+                metadata:
+                  resolution: 1k
+  schemas:
+    ImageRequest:
+      oneOf:
+        - $ref: '#/components/schemas/Standard21'
+        - $ref: '#/components/schemas/Low21'
+        - $ref: '#/components/schemas/LowPro'
+        - $ref: '#/components/schemas/Banana2'
+        - $ref: '#/components/schemas/Lite'
+        - $ref: '#/components/schemas/Flash'
+        - $ref: '#/components/schemas/Pro'
+      description: 根据 model 和输出类型选择请求结构。
+      type: object
+      properties:
+        enhance_style:
+          type: string
+          description: 视觉风格 ID，见 GET /api/visual-styles。按通用优化契约同时传 enhance_prompt。关闭优化时忽略风格。
+          examples:
+            - acid-jolt-photo-collage
+      dependentRequired:
+        enhance_style:
+          - enhance_prompt
+      if:
+        required:
+          - enhance_prompt
+        properties:
+          enhance_prompt:
+            enum:
+              - true
+      then:
+        type: object
+        required:
+          - prompt
+        properties:
+          prompt:
+            type: string
+            minLength: 1
+    Standard21:
+      type: object
+      description: 2.1 标准版按实际消耗结算，结果链接约 24 小时过期。不支持指定输出格式。
+      required:
+        - model
+        - prompt
+      properties:
+        model:
+          type: string
+          description: 使用完整的模型 ID。
+          enum:
+            - zhenzhen-image-nb-2.1
+        prompt:
+          type: string
+          minLength: 1
+        images:
+          type: array
+          description: 按输入顺序使用参考图。无参考图时建议省略该字段。
+          items:
+            type: string
+            description: POST /v1/files/upload 返回的完整公网图片直链。
+            format: uri
+            pattern: ^https?://[^/?#\s]+
+          minItems: 0
+          maxItems: 14
+        n:
+          type: integer
+          description: 仅支持单张输出。
+          const: 1
+          default: 1
+        size:
+          description: 可改用 metadata.ratio 或 metadata.size。
+          $ref: '#/components/schemas/StandardRatio'
+        metadata:
+          type: object
+          properties:
+            resolution:
+              type: string
+              enum:
+                - 1k
+                - 2k
+                - 4k
+              default: 1k
+            ratio:
+              description: size 的别名。
+              $ref: '#/components/schemas/StandardRatio'
+            size:
+              description: 顶层 size 的别名。
+              $ref: '#/components/schemas/StandardRatio'
+          not:
+            required:
+              - output_format
+          description: 按本型号参数表传递分辨率及可选的宽高比。
+        enhance_prompt:
+          type: boolean
+          description: 启用提示词优化，按 Token 另计，生成失败不退优化费用。
+          default: false
+      not:
+        anyOf:
+          - required:
+              - output_format
+          - required:
+              - resolution
+    Low21:
+      type: object
+      description: 2.1 低价版按分辨率逐张计费，通用响应提示结果约 24 小时过期，型号说明标注 2 小时。请在 2 小时内下载。[查询零售价](https://api.seedance.nz/api/pricing/fixed-retail?model=zhenzhen-image-nb-2.1-lowprice)。不支持指定输出格式。
+      required:
+        - model
+        - prompt
+      properties:
+        model:
+          type: string
+          description: 使用完整的模型 ID。
+          enum:
+            - zhenzhen-image-nb-2.1-lowprice
+        prompt:
+          type: string
+          minLength: 1
+          maxLength: 5000
+        images:
+          type: array
+          description: 按输入顺序使用参考图。无参考图时建议省略该字段。
+          items:
+            type: string
+            description: POST /v1/files/upload 返回的完整公网图片直链。
+            format: uri
+            pattern: ^https?://[^/?#\s]+
+          minItems: 0
+          maxItems: 14
+        n:
+          type: integer
+          description: 仅支持单张输出。
+          const: 1
+          default: 1
+        size:
+          description: 可改用 metadata.ratio 或 metadata.size。
+          $ref: '#/components/schemas/ExtendedRatio'
+        metadata:
+          type: object
+          properties:
+            resolution:
+              type: string
+              enum:
+                - 1k
+                - 2k
+                - 4k
+              default: 1k
+            ratio:
+              description: size 的别名。
+              $ref: '#/components/schemas/ExtendedRatio'
+            size:
+              description: 顶层 size 的别名。
+              $ref: '#/components/schemas/ExtendedRatio'
+          description: 按本型号参数表传递分辨率及可选的宽高比。
+        enhance_prompt:
+          type: boolean
+          description: 启用提示词优化，按 Token 另计，生成失败不退优化费用。
+          default: false
+      not:
+        anyOf:
+          - required:
+              - output_format
+          - required:
+              - resolution
+    LowPro:
+      type: object
+      description: Pro 低价版按分辨率逐张计费，通用响应提示结果约 24 小时过期，型号说明标注 2 小时。请在 2 小时内下载。[查询零售价](https://api.seedance.nz/api/pricing/fixed-retail?model=zhenzhen-image-nb-pro-lowprice)。不支持指定输出格式。
+      required:
+        - model
+        - prompt
+      properties:
+        model:
+          type: string
+          description: 使用完整的模型 ID。
+          enum:
+            - zhenzhen-image-nb-pro-lowprice
+        prompt:
+          type: string
+          minLength: 1
+          maxLength: 5000
+        images:
+          type: array
+          description: 按输入顺序使用参考图。无参考图时建议省略该字段。
+          items:
+            type: string
+            description: POST /v1/files/upload 返回的完整公网图片直链。
+            format: uri
+            pattern: ^https?://[^/?#\s]+
+          minItems: 0
+          maxItems: 14
+        n:
+          type: integer
+          description: 仅支持单张输出。
+          const: 1
+          default: 1
+        size:
+          description: 可改用 metadata.ratio 或 metadata.size。
+          $ref: '#/components/schemas/StandardRatio'
+        metadata:
+          type: object
+          properties:
+            resolution:
+              type: string
+              enum:
+                - 1k
+                - 2k
+                - 4k
+              default: 1k
+            ratio:
+              description: size 的别名。
+              $ref: '#/components/schemas/StandardRatio'
+            size:
+              description: 顶层 size 的别名。
+              $ref: '#/components/schemas/StandardRatio'
+          description: 按本型号参数表传递分辨率及可选的宽高比。
+        enhance_prompt:
+          type: boolean
+          description: 启用提示词优化，按 Token 另计，生成失败不退优化费用。
+          default: false
+      not:
+        anyOf:
+          - required:
+              - output_format
+          - required:
+              - resolution
+    Banana2:
+      type: object
+      description: Nano Banana 2，输出格式由上游决定，不支持 output_format。结果链接约 24 小时有效。
+      required:
+        - model
+        - prompt
+      properties:
+        model:
+          type: string
+          description: 使用完整的模型 ID。
+          enum:
+            - zhenzhen-image-nb-2
+        prompt:
+          type: string
+          description: 生成或编辑描述。
+          minLength: 1
+        images:
+          type: array
+          description: 按输入顺序使用参考图。无参考图时建议省略该字段。
+          items:
+            type: string
+            description: POST /v1/files/upload 返回的完整公网图片直链。
+            format: uri
+            pattern: ^https?://[^/?#\s]+
+          minItems: 0
+          maxItems: 14
+        n:
+          type: integer
+          description: 仅支持单张输出。
+          const: 1
+          default: 1
+        size:
+          description: 可改用 metadata.ratio 或 metadata.size。
+          $ref: '#/components/schemas/ExtendedRatio'
+        metadata:
+          type: object
+          properties:
+            resolution:
+              type: string
+              enum:
+                - 0.5k
+                - 1k
+                - 2k
+                - 4k
+              default: 1k
+            ratio:
+              description: size 的别名。
+              $ref: '#/components/schemas/ExtendedRatio'
+            size:
+              description: 顶层 size 的别名。
+              $ref: '#/components/schemas/ExtendedRatio'
+          not:
+            required:
+              - output_format
+          description: 按本型号参数表传递分辨率及可选的宽高比。
+        enhance_prompt:
+          type: boolean
+          description: 启用提示词优化，按 Token 另计，生成失败不退优化费用。
+          default: false
+      not:
+        anyOf:
+          - required:
+              - output_format
+          - required:
+              - resolution
+    Lite:
+      type: object
+      description: Nano Banana Lite，每次 1–4 张。结果链接约 24 小时有效。
+      required:
+        - model
+        - prompt
+      properties:
+        model:
+          type: string
+          description: 使用完整的模型 ID。
+          enum:
+            - zhenzhen-image-nb-2-lite
+        prompt:
+          type: string
+          description: 生成或编辑描述。
+          minLength: 1
+        images:
+          type: array
+          description: 按输入顺序使用参考图。无参考图时建议省略该字段。
+          items:
+            type: string
+            description: POST /v1/files/upload 返回的完整公网图片直链。
+            format: uri
+            pattern: ^https?://[^/?#\s]+
+          minItems: 0
+          maxItems: 14
+        n:
+          type: integer
+          minimum: 1
+          maximum: 4
+          default: 1
+        size:
+          description: 可改用 metadata.ratio 或 metadata.size。
+          $ref: '#/components/schemas/StandardRatio'
+        metadata:
+          type: object
+          properties:
+            resolution:
+              type: string
+              enum:
+                - 1k
+              default: 1k
+            ratio:
+              description: size 的别名。
+              $ref: '#/components/schemas/StandardRatio'
+            size:
+              description: 顶层 size 的别名。
+              $ref: '#/components/schemas/StandardRatio'
+          description: 按本型号参数表传递分辨率及可选的宽高比。
+        enhance_prompt:
+          type: boolean
+          description: 启用提示词优化，按 Token 另计，生成失败不退优化费用。
+          default: false
+      not:
+        anyOf:
+          - required:
+              - resolution
+    Flash:
+      type: object
+      description: Nano Banana Flash，提示词最多 1000 个字符。结果链接约 24 小时有效。
+      required:
+        - model
+        - prompt
+      properties:
+        model:
+          type: string
+          description: 使用完整的模型 ID。
+          enum:
+            - zhenzhen-image-nb-flash
+        prompt:
+          type: string
+          description: 生成或编辑描述。
+          maxLength: 1000
+          minLength: 1
+        images:
+          type: array
+          description: 按输入顺序使用参考图。无参考图时建议省略该字段。
+          items:
+            type: string
+            description: POST /v1/files/upload 返回的完整公网图片直链。
+            format: uri
+            pattern: ^https?://[^/?#\s]+
+          minItems: 0
+          maxItems: 14
+        n:
+          type: integer
+          description: 仅支持单张输出。
+          const: 1
+          default: 1
+        size:
+          description: 可改用 metadata.ratio 或 metadata.size。
+          $ref: '#/components/schemas/StandardRatio'
+        metadata:
+          type: object
+          properties:
+            resolution:
+              type: string
+              enum:
+                - 1k
+              default: 1k
+            ratio:
+              description: size 的别名。
+              $ref: '#/components/schemas/StandardRatio'
+            size:
+              description: 顶层 size 的别名。
+              $ref: '#/components/schemas/StandardRatio'
+          description: 按本型号参数表传递分辨率及可选的宽高比。
+        enhance_prompt:
+          type: boolean
+          description: 启用提示词优化，按 Token 另计，生成失败不退优化费用。
+          default: false
+      not:
+        anyOf:
+          - required:
+              - resolution
+    Pro:
+      type: object
+      description: Nano Banana Pro，每次 1 张。结果链接约 24 小时有效。
+      required:
+        - model
+        - prompt
+      properties:
+        model:
+          type: string
+          description: 使用完整的模型 ID。
+          enum:
+            - zhenzhen-image-nb-pro
+        prompt:
+          type: string
+          description: 生成或编辑描述。
+          minLength: 1
+        images:
+          type: array
+          description: 按输入顺序使用参考图。无参考图时建议省略该字段。
+          items:
+            type: string
+            description: POST /v1/files/upload 返回的完整公网图片直链。
+            format: uri
+            pattern: ^https?://[^/?#\s]+
+          minItems: 0
+          maxItems: 14
+        n:
+          type: integer
+          description: 仅支持单张输出。
+          const: 1
+          default: 1
+        size:
+          description: 可改用 metadata.ratio 或 metadata.size。
+          $ref: '#/components/schemas/StandardRatio'
+        metadata:
+          type: object
+          properties:
+            resolution:
+              type: string
+              enum:
+                - 1k
+                - 2k
+                - 4k
+              default: 1k
+            ratio:
+              description: size 的别名。
+              $ref: '#/components/schemas/StandardRatio'
+            size:
+              description: 顶层 size 的别名。
+              $ref: '#/components/schemas/StandardRatio'
+          description: 按本型号参数表传递分辨率及可选的宽高比。
+        enhance_prompt:
+          type: boolean
+          description: 启用提示词优化，按 Token 另计，生成失败不退优化费用。
+          default: false
+      not:
+        anyOf:
+          - required:
+              - resolution
+    ModelId:
+      type: string
+      enum:
+        - zhenzhen-image-nb-2.1
+        - zhenzhen-image-nb-2.1-lowprice
+        - zhenzhen-image-nb-pro-lowprice
+        - zhenzhen-image-nb-2
+        - zhenzhen-image-nb-2-lite
+        - zhenzhen-image-nb-flash
+        - zhenzhen-image-nb-pro
+    Submission:
+      type: object
+      properties:
+        id:
+          type: string
+          description: 任务标识，原样用于查询。
+          minLength: 1
+        task_id:
+          type: string
+          description: 任务标识，原样用于查询。
+          minLength: 1
+        status:
+          type: string
+          description: 提交阶段状态，例如 queued。终态请读取查询响应中的 data.status。
+        model:
+          $ref: '#/components/schemas/ModelId'
+        created_at:
+          type: integer
+          description: 创建时间，Unix 秒。
+      anyOf:
+        - required:
+            - task_id
+        - required:
+            - id
+    TaskResponse:
+      type: object
+      required:
+        - data
+      properties:
+        code:
+          type: string
+          description: 接口处理结果。生成是否成功由 data.status 判断。
+        data:
+          $ref: '#/components/schemas/Task'
+    Task:
+      type: object
+      required:
+        - status
+      properties:
+        task_id:
+          type: string
+          description: 任务标识，原样用于查询。
+          minLength: 1
+        status:
+          type: string
+          description: NOT_START、SUBMITTED 排队，IN_PROGRESS 生成中。响应表以 SUCCESS / FAILURE 表示成功和失败，说明段另用 completed / failed。两组均视为终态。
+          enum:
+            - NOT_START
+            - SUBMITTED
+            - IN_PROGRESS
+            - SUCCESS
+            - FAILURE
+            - completed
+            - failed
+        progress:
+          type: string
+          description: 进度百分比，例如 100%。
+        result_url:
+          type: string
+          description: 成功时读取此临时主文件直链，请立即下载。
+          format: uri
+        fail_reason:
+          type: string
+          description: 失败时读取原因。生成费用全额退还，提示词优化另计。
+        usage:
+          $ref: '#/components/schemas/Usage'
+        data:
+          type: object
+          properties:
+            content:
+              type: object
+              properties:
+                image_url:
+                  type: string
+                  description: 主图直链（如有）。
+                  format: uri
+      allOf:
+        - if:
+            properties:
+              status:
+                enum:
+                  - NOT_START
+                  - SUBMITTED
+                  - IN_PROGRESS
+          then:
+            properties:
+              usage:
+                not:
+                  anyOf:
+                    - required:
+                        - amount
+                    - required:
+                        - currency
+    Usage:
+      type: object
+      description: 仅最终结算后提供实际扣款和币种。不含预扣金额或供应商成本，失败任务退款后金额为 0。
+      properties:
+        amount:
+          type: number
+          description: 结算后的实际扣费金额，失败且已全额退款时为 0。
+        currency:
+          type: string
+          description: 结算货币，例如 CNY。
+      dependentRequired:
+        amount:
+          - currency
+        currency:
+          - amount
+    PriceEstimate:
+      type: object
+      required:
+        - estimate_available
+      properties:
+        object:
+          type: string
+          const: price_estimate
+        model:
+          $ref: '#/components/schemas/ModelId'
+        estimate_available:
+          type: boolean
+          description: 为 false 时只能在任务完成后确定价格。
+        amount:
+          type: number
+          description: 按账户分组计算的预估金额。
+        currency:
+          type: string
+          description: 与最终结算使用相同货币。
+        approximate:
+          type: boolean
+          description: 固定价格为 false。
+        range:
+          type: object
+          description: 常见费用区间。
+          properties:
+            low:
+              type: number
+            high:
+              type: number
+        confidence:
+          type: string
+          description: 置信度为 low 时请参考区间。
+          enum:
+            - exact
+            - high
+            - medium
+            - low
+        basis:
+          type: string
+          description: 分别表示固定价格、费率、历史记录或上游报价。
+          enum:
+            - fixed
+            - rate
+            - history
+            - quote
+      allOf:
+        - if:
+            required:
+              - estimate_available
+            properties:
+              estimate_available:
+                enum:
+                  - false
+          then:
+            not:
+              required:
+                - amount
+        - if:
+            required:
+              - approximate
+            properties:
+              approximate:
+                enum:
+                  - false
+          then:
+            not:
+              required:
+                - range
+    RequestError:
+      type: object
+      properties:
+        code:
+          type: string
+          description: 错误代码。
+        message:
+          type: string
+          description: 错误说明。
+    ModelError:
+      type: object
+      properties:
+        error:
+          $ref: '#/components/schemas/RequestError'
+    StandardRatio:
+      type: string
+      enum:
+        - auto
+        - "1:1"
+        - "2:3"
+        - "3:2"
+        - "3:4"
+        - "4:3"
+        - "4:5"
+        - "5:4"
+        - "9:16"
+        - "16:9"
+        - "21:9"
+      description: 标准比例，含 auto。
+    ExtendedRatio:
+      type: string
+      enum:
+        - auto
+        - "1:1"
+        - "2:3"
+        - "3:2"
+        - "3:4"
+        - "4:3"
+        - "4:5"
+        - "5:4"
+        - "9:16"
+        - "16:9"
+        - "21:9"
+        - "1:4"
+        - "4:1"
+        - "1:8"
+        - "8:1"
+      description: 额外支持 1:4、4:1、1:8、8:1。

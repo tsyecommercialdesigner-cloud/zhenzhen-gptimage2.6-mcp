@@ -67,6 +67,10 @@ try {
         param($Report)
         Invoke-ProjectTests $Report @(
             'tests/test_generation.py',
+            'tests/unit/test_architecture.py',
+            'tests/unit/test_maintenance.py',
+            'tests/unit/test_router.py',
+            'tests/unit/test_offline_collection.py',
             'tests/test_config.py',
             'tests/test_prompt_templates.py',
             'tests/test_ci_policy.py',

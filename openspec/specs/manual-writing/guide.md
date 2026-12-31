@@ -140,9 +140,9 @@ args = []
 
 ## Host 与能力验收
 
-对 Codex Desktop、Claude Desktop 和 DeepSeek Harness Desktop，分别记录实际客户端版本、配置、连接、工具发现、会话调用、结果定位及适用图片展示；其中任一环节未测或失败都不能由其他 Host 替代。
+本项目当前只在 Codex Desktop 验收。记录实际客户端版本、配置、连接、工具发现、会话调用、结果定位及适用图片展示。隔离、升级和正式发布后复验均沿用此范围。Claude Desktop 和 DeepSeek Harness Desktop 的配置供兼容参考，无需为验收配置、启动或复测。
 
-对受影响的 DSH Desktop 与 httpx 组合，DSH MCP 服务的 `config.env` 示例须同时设置 `NO_PROXY` 和 `no_proxy`，默认值均为 `localhost,127.0.0.1,::1`。指导成员将已有自定义绕过地址合并到两个字段，并移除 `[::1]`，保留其他服务、代理地址和凭据；说明仅影响该 MCP 子进程。记录隔离检查及实际 Desktop 复测的不同范围，不以配置解析代替实际验收。
+对受影响的 DSH Desktop 与 httpx 组合，DSH MCP 服务的 `config.env` 示例须同时设置 `NO_PROXY` 和 `no_proxy`，默认值均为 `localhost,127.0.0.1,::1`。指导成员将已有自定义绕过地址合并到两个字段，并移除 `[::1]`，保留其他服务、代理地址和凭据；说明仅影响该 MCP 子进程。仅记录实际完成的检查，不从配置解析推断会话可用。
 
 Host 的模型渠道不限定为官方 API Key，可使用 Host 支持且已配置的 codeproxy 或其他服务；必要时使用 Windows Sandbox，但须在隔离环境中实际运行目标 Desktop 并完成真实会话调用。Host 的对话模型服务和本 MCP 的 t8-star 图像服务分别记录，真实生图遵守适用授权并注明费用及结果。
 

@@ -1,0 +1,104 @@
+{
+  "case": "R1-13",
+  "provider": "apiSeedanceNz",
+  "request_source": "request_data",
+  "request_body": {
+    "model": "zhenzhen-image-nb-3-layer-decomposition",
+    "images": [
+      "https://assets.example.invalid/R1-06/reference.png"
+    ],
+    "metadata": {
+      "resolution": "2K",
+      "num_layers": 6
+    }
+  },
+  "estimate": {
+    "endpoint": "POST /v1/image/generations/estimate",
+    "http_status": 200,
+    "response": {
+      "object": "price_estimate",
+      "model": "zhenzhen-image-nb-3-layer-decomposition",
+      "estimate_available": true,
+      "amount": "3.806328",
+      "currency": "¥",
+      "approximate": true,
+      "range": {
+        "low": "3.323196",
+        "high": "4.996786"
+      },
+      "confidence": "high",
+      "basis": "history"
+    }
+  },
+  "submit": {
+    "endpoint": "POST /v1/image/generations",
+    "http_status": 200,
+    "response": {
+      "id": "example-R1-13",
+      "task_id": "example-R1-13",
+      "model": "zhenzhen-image-nb-3-layer-decomposition",
+      "status": "queued"
+    }
+  },
+  "query": {
+    "endpoint": "GET /v1/image/generations/{task_id}",
+    "response": {
+      "code": "success",
+      "message": "",
+      "data": {
+        "id": 1013,
+        "task_id": "example-R1-13",
+        "status": "SUCCESS",
+        "progress": "100%",
+        "fail_reason": "",
+        "usage": {
+          "amount": "2.45378",
+          "currency": "¥"
+        },
+        "result_url": "https://results.example.invalid/R1-13/6",
+        "data": {
+          "model": "zhenzhen-image-nb-3-layer-decomposition",
+          "status": "succeeded",
+          "id": "example-R1-13",
+          "content": {
+            "image_urls": [
+              "https://results.example.invalid/R1-13/0",
+              "https://results.example.invalid/R1-13/1",
+              "https://results.example.invalid/R1-13/2",
+              "https://results.example.invalid/R1-13/3",
+              "https://results.example.invalid/R1-13/4",
+              "https://results.example.invalid/R1-13/5"
+            ],
+            "image_url": "https://results.example.invalid/R1-13/0",
+            "layers": [
+              {
+                "url": "https://results.example.invalid/R1-13/0",
+                "zindex": 0
+              },
+              {
+                "url": "https://results.example.invalid/R1-13/1",
+                "zindex": 1
+              },
+              {
+                "url": "https://results.example.invalid/R1-13/2",
+                "zindex": 2
+              },
+              {
+                "url": "https://results.example.invalid/R1-13/3",
+                "zindex": 3
+              },
+              {
+                "url": "https://results.example.invalid/R1-13/4",
+                "zindex": 4
+              },
+              {
+                "url": "https://results.example.invalid/R1-13/5",
+                "zindex": 5
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "case": "A3",
+  "provider": "apiSeedanceNz",
+  "request_source": "wire",
+  "request_body": {
+    "model": "zhenzhen-image-nb-2-lite",
+    "prompt": "木桌上的白色茶壶。",
+    "n": 2,
+    "size": "16:9",
+    "metadata": {
+      "resolution": "1k"
+    }
+  },
+  "estimate": {
+    "endpoint": "POST /v1/image/generations/estimate",
+    "http_status": 200,
+    "response": {
+      "object": "price_estimate",
+      "model": "zhenzhen-image-nb-2-lite",
+      "estimate_available": true,
+      "amount": "0.105002",
+      "currency": "¥",
+      "approximate": true,
+      "range": {
+        "low": "0.105",
+        "high": "0.105014"
+      },
+      "confidence": "high",
+      "basis": "quote"
+    }
+  },
+  "submit": {
+    "endpoint": "POST /v1/image/generations",
+    "http_status": 200,
+    "response": {
+      "id": "example-A3",
+      "task_id": "example-A3",
+      "model": "zhenzhen-image-nb-2-lite",
+      "status": "queued"
+    }
+  },
+  "query": {
+    "endpoint": "GET /v1/image/generations/{task_id}",
+    "response": {
+      "data": {
+        "id": 1023,
+        "task_id": "example-A3",
+        "status": "SUCCESS",
+        "progress": "100%",
+        "fail_reason": "",
+        "usage": {
+          "amount": "0.105",
+          "currency": "¥"
+        },
+        "result_url": "https://results.example.invalid/A3/0",
+        "data": {
+          "model": "zhenzhen-image-nb-2-lite",
+          "status": "succeeded",
+          "id": "example-A3",
+          "content": {
+            "image_urls": [
+              "https://results.example.invalid/A3/0",
+              "https://results.example.invalid/A3/1"
+            ],
+            "image_url": "https://results.example.invalid/A3/0"
+          }
+        }
+      }
+    }
+  }
+}

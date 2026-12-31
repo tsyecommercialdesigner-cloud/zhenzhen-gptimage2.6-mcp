@@ -6,6 +6,7 @@ function Initialize-ProjectChecks {
     $env:PYTHONOPTIMIZE = $null
     $env:PYTEST_ADDOPTS = $null
     $env:ZHENZHEN_GPTIMAGEGEN_API_KEY = 'test-only'
+    $env:ZHENZHEN_IMAGE_API_KEY = 'test-only'
     $env:PYTHONNOUSERSITE = '1'
     $env:PYTHONUTF8 = '1'
     if ((uv --version) -notmatch '^uv 0\.14\.0\b') { throw 'Require uv 0.14.0' }
@@ -25,6 +26,7 @@ function Initialize-ProjectChecks {
     if ((openspec --version) -ne '2.0.0') { throw 'Require OpenSpec 2.0.0' }
     openspec validate --specs --strict
     & "$PSScriptRoot/check-manual.ps1" -Python $python
+    openspec validate --changes --strict
 }
 
 function Invoke-ProjectTests([string]$Report, [string[]]$Cases, [switch]$Owner) {

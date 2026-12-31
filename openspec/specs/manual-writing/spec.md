@@ -146,11 +146,11 @@ MANUAL SHALL 在六类操作中覆盖原十项内容，包括环境准备、项�
 - **THEN** 文档说明配置报错，不使用旧值；成员可填写该字段或删除字段以启用回退
 
 ### Requirement: Host 配置与实际验收
-手册 SHALL 说明适用的本地 stdio Host 配置并保留已有配置；Codex Desktop、Claude Desktop 和 DeepSeek Harness Desktop 分别要求实际会话的连接、发现、调用、结果定位及适用图片展示验收，记录版本、范围和实际限制。
+手册 SHALL 说明适用的本地 stdio Host 配置并保留已有配置。当前仅要求在 Codex Desktop 实际会话中验收连接、发现、调用、结果定位及适用图片展示，记录版本、范围和实际限制。其他 Host 的兼容示例和历史记录不构成联调、升级或发布复验要求。
 
 #### Scenario: 中转服务与隔离环境
-- **WHEN** 使用 Host 支持并正确配置的 codeproxy 或其他模型渠道，或在 Windows Sandbox 中运行真实目标 Desktop Host
-- **THEN** 可作为相应 Host 真实会话验收，并单独记录 Host 模型服务和 MCP 图像供应商
+- **WHEN** 使用 Codex Desktop 支持并正确配置的模型渠道，或在 Windows Sandbox 中运行真实 Codex Desktop
+- **THEN** 可作为 Codex Desktop 对应环境的真实会话验收，并单独记录 Host 模型服务和 MCP 图像供应商
 
 #### Scenario: 仅配置检查通过
 - **WHEN** 只完成模板解析、进程启动或离线替身检查
