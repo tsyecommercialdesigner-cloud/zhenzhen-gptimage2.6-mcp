@@ -10,7 +10,6 @@ import subprocess
 import pytest
 
 from zhenzhen_gptimage.bootstrap.config import load_config
-from zhenzhen_gptimage.mcp_api.backend_control import request_stop
 from zhenzhen_gptimage.mcp_api.lifecycle import InstanceLock
 from zhenzhen_gptimage.mcp_api.local_ipc import RemoteBackend
 from zhenzhen_gptimage.mcp_api.shared_launch import ensure_shared_backend
@@ -51,10 +50,10 @@ asyncio.run(main())
 
 @pytest.mark.asyncio
 @pytest.mark.skipif(not PYTHON.is_file(), reason='installed v0.1.2 is not available')
-async def test_legacy_install_data_remains_queryable(tmp_path, monkeypatch):
+async def test_legacy_install_data_remains_queryable(tmp_path, v4_control, monkeypatch):
     monkeypatch.setenv('ZHENZHEN_GPTIMAGEGEN_API_KEY', 'test-only')
     root = tmp_path / 'data'
-    result = await asyncio.to_thread(subprocess.run, [str(PYTHON), '-c', LEGACY_FIXTURE, str(root)],
+    result = await asyncio.to_thread(subprocess.run, [str(PYTHON), '-I', '-c', LEGACY_FIXTURE, str(root)],
                                      capture_output=True, text=True, timeout=30, cwd=str(INSTALL))
     assert result.returncode == 0, result.stderr
     fixture = json.loads(result.stdout)
@@ -70,7 +69,7 @@ async def test_legacy_install_data_remains_queryable(tmp_path, monkeypatch):
         assert image['data']['sha256'] == fixture['sha256']
         assert hashlib.sha256((root / 'images' / (fixture['task_id']+'.0.png')).read_bytes()).hexdigest() == fixture['sha256']
     finally:
-        await request_stop(endpoint, endpoint.identity)
+        await v4_control.request_stop(endpoint, endpoint.identity)
         for _ in range(200):
             lock = InstanceLock(root)
             try:
@@ -81,7 +80,7 @@ async def test_legacy_install_data_remains_queryable(tmp_path, monkeypatch):
             pytest.fail('backend did not release directory')
 
 
-def test_incompatible_database_does_not_get_reinitialized(tmp_path, monkeypatch):
+def test_incompatible_database_does_not_get_reinitialized(tmp_path, v4_control, monkeypatch):
     monkeypatch.setenv('ZHENZHEN_GPTIMAGEGEN_API_KEY', 'test-only')
     root = tmp_path / 'data'
     root.mkdir()

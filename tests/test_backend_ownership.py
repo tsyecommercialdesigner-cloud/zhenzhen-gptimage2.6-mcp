@@ -37,6 +37,7 @@ async def test_backend_callback_owns_lock_and_releases_after_failure(tmp_path, m
     lock.release()
 
 
+@pytest.mark.usefixtures("legacy_subprocess")
 def test_existing_owner_rejects_other_process_but_not_other_directory(tmp_path):
     lock = InstanceLock(tmp_path / 'shared')
     lock.acquire()
@@ -57,6 +58,7 @@ def test_existing_owner_rejects_other_process_but_not_other_directory(tmp_path):
         lock.release()
 
 
+@pytest.mark.usefixtures("legacy_subprocess")
 def test_owned_backend_process_blocks_legacy_process(tmp_path):
     root = tmp_path / 'data'
     code = '''

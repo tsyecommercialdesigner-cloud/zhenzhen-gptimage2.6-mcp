@@ -34,6 +34,7 @@ def test_incompatible_backend_is_never_replaced(tmp_path):
     assert actions == []
 
 
+@pytest.mark.usefixtures("legacy_subprocess")
 def test_startup_rechecks_after_competing_process_wins(tmp_path):
     # Fixture marker models an authenticated ready result; actual transport
     # readiness and permissions are verified separately by integration tests.

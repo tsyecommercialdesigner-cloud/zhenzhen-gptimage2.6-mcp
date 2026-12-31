@@ -52,6 +52,7 @@ os._exit(74)
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize('stage', ['before_send','after_send','after_response','after_register','after_publish'])
+@pytest.mark.usefixtures("legacy_subprocess")
 async def test_crash_windows_never_resubmit(tmp_path, stage):
     db=DatabaseWorker(tmp_path/'state.db')
     admission=Admission(db,tmp_path,Limits(free_disk_bytes=1))
