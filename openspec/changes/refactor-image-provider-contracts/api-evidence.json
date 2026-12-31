@@ -1,0 +1,101 @@
+{
+  "change": "refactor-image-provider-contracts",
+  "mode": "observed",
+  "conclusion": "历史四轮共 31 例，其中 apiSeedanceNz 29 例，aiT8starOrg 独立对照 2 例。28 次生成含 24 次成功及 4 次失败或拒绝，另有 3 次仅估价。",
+  "limitations": "未重新调用。A6、R1-15、R1-16 费用未核实。R1-09、15、16 为快照重建。仅核对历史回流，不代表当前 MCP 开放范围或发布完成。",
+  "redaction_reviewed": true,
+  "packages": [
+    {
+      "provider": "apiSeedanceNz",
+      "series": "gpt-image-2.5-series",
+      "legacy": true,
+      "legacy_reason": "原始扁平包使用实测文档与案例编号索引，未设 manifest。",
+      "baseline": "2.0.0 sha256:fccacffa8375a63cbdcccabf46dcabd89e68af14280e257df3f575009d559b28",
+      "run": "2026-12-31 / 见案例前缀 R1、A、B、C、D 与系列索引",
+      "cases": [
+        "A1",
+        "A4",
+        "R1-01",
+        "R1-05",
+        "R1-10"
+      ],
+      "feedback": "incorporated",
+      "revision": "03e9b34c661b2d013307cd33bd55b3ed5674fad8"
+    },
+    {
+      "provider": "apiSeedanceNz",
+      "series": "gpt-image-2.6-series",
+      "legacy": true,
+      "legacy_reason": "原始扁平包使用实测文档与案例编号索引，未设 manifest。",
+      "baseline": "2.0.0 sha256:7dbe0508e3a3008113e84e2e31016ad536b311933f6247ab4229fa264d8d79f8",
+      "run": "2026-12-31 / 见案例前缀 R1、A、B、C、D 与系列索引",
+      "cases": [
+        "A2",
+        "A5",
+        "A6",
+        "A8",
+        "C1",
+        "R1-02",
+        "R1-08",
+        "R1-09",
+        "R1-11"
+      ],
+      "feedback": "incorporated",
+      "revision": "03e9b34c661b2d013307cd33bd55b3ed5674fad8"
+    },
+    {
+      "provider": "aiT8starOrg",
+      "series": "gpt-image-2.6-series",
+      "legacy": true,
+      "legacy_reason": "历史对照与 GPT 2.6 共目录，无独立基线，按 provider 隔离。",
+      "baseline": "按当次同步端点留存，无独立 OAS。",
+      "run": "2026-12-31 / R1",
+      "cases": [
+        "R1-15",
+        "R1-16"
+      ],
+      "feedback": "incorporated",
+      "revision": "03e9b34c661b2d013307cd33bd55b3ed5674fad8"
+    },
+    {
+      "provider": "apiSeedanceNz",
+      "series": "nano-banana-2-series",
+      "legacy": true,
+      "legacy_reason": "原始扁平包使用实测文档与案例编号索引，未设 manifest。",
+      "baseline": "2.0.0 sha256:0df91cf01669294e16ac181ab97e83a193978a90ee66f0975e87d0ec3cf0829c",
+      "run": "2026-12-31 / 见案例前缀 R1、A、B、C、D 与系列索引",
+      "cases": [
+        "A3",
+        "B1",
+        "B2",
+        "B3",
+        "B4",
+        "R1-03",
+        "R1-07"
+      ],
+      "feedback": "incorporated",
+      "revision": "03e9b34c661b2d013307cd33bd55b3ed5674fad8"
+    },
+    {
+      "provider": "apiSeedanceNz",
+      "series": "nano-banana-3-series",
+      "legacy": true,
+      "legacy_reason": "原始扁平包使用实测文档与案例编号索引，未设 manifest。",
+      "baseline": "2.0.0 sha256:6d9c163a422645d47fd544f8aeacd66b2bcae98460948fea91c3a9cba761df4d",
+      "run": "2026-12-31 / 见案例前缀 R1、A、B、C、D 与系列索引",
+      "cases": [
+        "A7",
+        "C2",
+        "D1",
+        "R1-04",
+        "R1-06",
+        "R1-12",
+        "R1-13",
+        "R1-14"
+      ],
+      "feedback": "incorporated",
+      "revision": "03e9b34c661b2d013307cd33bd55b3ed5674fad8"
+    }
+  ],
+  "review_scope": "本次由 Agent 离线逐项复核既有脱敏案例及中央来源摘要，不代表新增共享授权。"
+}

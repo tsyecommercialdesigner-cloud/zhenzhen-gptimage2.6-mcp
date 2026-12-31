@@ -324,3 +324,5 @@ ADR-01 的 12 项决定已确认，见[决定与任务对照表](design.md#adr-0
 - [x] 8.26 适配 HTTPS 代理 IPv6 CONNECT，验证实际请求行、Host、SNI、TLS 与地址固定。
 - [x] 8.27 持久化并公开脱敏下载阶段、地址族、代理标志及尝试次数，兼容原错误和恢复动作。
 - [x] 8.28 离线回归并仅用 C2 留存签名链接经原代理复验三层原件、摘要及无生成副作用，见[记录与清理](round3c-results.md)。
+
+四轮供应商实测的[回流记录](api-evidence.json)以仓库根目录为路径基准。验收和归档前按 `openspec/specs/api-evidence/guide.md` 分别复查。本次离线复核中，acceptance 和 archive 均通过 31 例。实际归档前应重新执行，其他业务验收或发布任务保持原状态。

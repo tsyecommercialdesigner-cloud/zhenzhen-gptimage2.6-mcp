@@ -23,6 +23,8 @@ Codex CLI 与 Agy CLI 共用本文件。Agy CLI 另读 [GEMINI.md](GEMINI.md)，
 
 ## OpenSpec Workflow
 
+- 变更涉及外部 API 时按[实测回流规范](openspec/specs/api-evidence/spec.md)和[检查步骤](openspec/specs/api-evidence/guide.md)在验收、归档前分别运行 `scripts/check-api-evidence.ps1` 的 acceptance、archive 检查。失败停止相应步骤。离线验证不授权收费或跨仓发送。
+
 - 手册和 Skill 按[写入 Hook 指南](openspec/specs/engineering-practices/guide.md#手册写入-hook-的接入与验收)以 `PostToolUse` 写后复核为主，`PreToolUse` 仅辅助。若未完整阅读当前两份规范或上下文已失效，写后立即补读。Agent 主动纠正已获授权且有依据的问题，修正后显式复验。合规不重写，缺少依据、权限或无进展时停下并报告。工具报错时核对部分写入，问题未解决前不交付。
 - 先判断实际影响。文字勘误和已批准范围内的小修复无需另建变更。涉及 OpenSpec 变更时使用 OpenSpec 2.0 Skills 定位当前 change，目标不明确先澄清。
 - 通过 `openspec status` 和 `openspec instructions` 获取状态、指引与真实输出路径；使用 store 等配置时以其返回路径为准。

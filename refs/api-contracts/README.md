@@ -11,16 +11,18 @@
 
 ## 四轮结果
 
+历史报告按变更编号 `refactor-image-provider-contracts` 在 OpenSpec 活动或归档目录中定位。案例与结论保存在上表所列长期目录。新增证据按[回流指南](../../openspec/specs/api-evidence/guide.md)登记，保留原始 2.0.0 基线，T8 对照单列。
+
 | 记录 | 案例 | 上传 | 估价 | 生成提交 | 成功 | 明确失败或拒绝 | 仅估价 | 原件 | 已确认结算（元） |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| [首轮](../../openspec/changes/refactor-image-provider-contracts/round1.md) | 16 | 2 | 15 | 15 | 13 | 2 | 1 | 20 | 6.145506 |
-| [第二轮 A 组](../../openspec/changes/refactor-image-provider-contracts/round2a-results.md) | 8 | 1 | 8 | 7 | 5 | 2 | 1 | 10 | 1.235564 |
-| [第二轮 B 组](../../openspec/changes/refactor-image-provider-contracts/round2b-results.md) | 4 | 1 | 4 | 4 | 4 | 0 | 0 | 4 | 0.327500 |
-| [第三轮 C 组](../../openspec/changes/refactor-image-provider-contracts/round3c-results.md) | 2 | 1 | 2 | 1 | 1 | 0 | 1 | 3 | 0.500000 |
-| [第四轮 D 组](../../openspec/changes/refactor-image-provider-contracts/round4d-results.md) | 1 | 1 | 1 | 1 | 1 | 0 | 0 | 4 | 0.500000 |
+| 首轮（`round1.md`） | 16 | 2 | 15 | 15 | 13 | 2 | 1 | 20 | 6.145506 |
+| 第二轮 A 组（`round2a-results.md`） | 8 | 1 | 8 | 7 | 5 | 2 | 1 | 10 | 1.235564 |
+| 第二轮 B 组（`round2b-results.md`） | 4 | 1 | 4 | 4 | 4 | 0 | 0 | 4 | 0.327500 |
+| 第三轮 C 组（`round3c-results.md`） | 2 | 1 | 2 | 1 | 1 | 0 | 1 | 3 | 0.500000 |
+| 第四轮 D 组（`round4d-results.md`） | 1 | 1 | 1 | 1 | 1 | 0 | 0 | 4 | 0.500000 |
 | 合计 | 31 | 6 | 30 | 28 | 24 | 4 | 3 | 41 | 8.708570 |
 
-R1-01 首次估价在本地记录时中断，计入次数，示例保留第二次有效报价。四轮均未重发生成。[第二轮方案](../../openspec/changes/refactor-image-provider-contracts/round2.md)中的 B 组已执行，17 个型号均有真实案例，包含失败样本。已确认金额不含 R1-15、R1-16 的待对账费用和 A6 的未确认费用。A6 的 ¥0.30 仅为风险预留。
+R1-01 首次估价在本地记录时中断，计入次数，示例保留第二次有效报价。四轮均未重发生成。第二轮方案（`round2.md`）中的 B 组已执行，17 个型号均有真实案例，包含失败样本。已确认金额不含 R1-15、R1-16 的待对账费用和 A6 的未确认费用。A6 的 ¥0.30 仅为风险预留。
 
 ## 契约差异与处理
 
@@ -38,7 +40,7 @@ R1-01 首次估价在本地记录时中断，计入次数，示例保留第二�
 ### 供应商通过与 MCP 开放范围
 
 - 当时已开放的普通双图仅限 2.5 Flare low、2.6 Sunburst medium 的纯文生图，固定 1:1、1k、PNG、n=2，无增强或其他附加选项。R1-10、11 为直接采样及后续离线回放。A1、A2 在 Codex Desktop 隔离服务各取回两个 JPEG 预览块，导出 PNG 与原件摘要一致，未独立确认屏幕渲染。终态成功仍残留 UNKNOWN_STATUS 诊断，中间状态原文未保留。
-- A3–A5 的真实验收覆盖供应商返回。开发版已加入这三组双图，按[离线复验记录](../../openspec/changes/refactor-image-provider-contracts/round2a-results.md)回放原件并验证六份导出。A6 暴露低价 GIF 参考图约束冲突，开发版现已在上传前拒绝。三次 SVG 估价均不可用。低价六层两次超时，[C2 三层](nano-banana-3-series/examples/c2.json)和 [D1 四层](nano-banana-3-series/examples/d1.json)成功，五层未实测。T8 保留兼容实现，仅做离线回归。
+- A3–A5 的真实验收覆盖供应商返回。开发版已加入这三组双图，按离线复验记录（`round2a-results.md`）回放原件并验证六份导出。A6 暴露低价 GIF 参考图约束冲突，开发版现已在上传前拒绝。三次 SVG 估价均不可用。低价六层两次超时，[C2 三层](nano-banana-3-series/examples/c2.json)和 [D1 四层](nano-banana-3-series/examples/d1.json)成功，五层未实测。T8 保留兼容实现，仅做离线回归。
 
 ## JSON 示例的证据范围
 
