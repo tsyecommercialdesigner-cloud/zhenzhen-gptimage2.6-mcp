@@ -267,6 +267,7 @@ async def test_partial_failure_does_not_delete_unverified_file(tmp_path, monkeyp
 @pytest.mark.asyncio
 @pytest.mark.skipif(os.name != 'nt', reason='Windows process-crash verification')
 @pytest.mark.parametrize('phase,expected_state', [('before','failed'),('after','uncertain')])
+@pytest.mark.usefixtures("legacy_subprocess")
 async def test_process_crash_during_cleanup_is_reconciled(tmp_path, phase, expected_state):
     (tmp_path/'images').mkdir()
     db=connect(tmp_path/'state.sqlite3');initialize(db)
@@ -308,7 +309,7 @@ asyncio.run(main())
 
 @pytest.mark.asyncio
 @pytest.mark.skipif(os.name != 'nt', reason='Windows verified file deletion')
-async def test_terminal_approval_reviews_exact_plan(tmp_path, monkeypatch, capsys):
+async def test_terminal_approval_reviews_exact_plan(tmp_path, v4_control, monkeypatch, capsys):
     (tmp_path/'images').mkdir()
     db=connect(tmp_path/'state.sqlite3');initialize(db)
     path=insert(db,tmp_path,'old',1,'succeeded')
@@ -317,7 +318,7 @@ async def test_terminal_approval_reviews_exact_plan(tmp_path, monkeypatch, capsy
     plan=await service.preview(keep_latest=0)
     ipc=IPCServer(backend,'test-token','test-identity');port=await ipc.start()
     endpoint=Endpoint(port=port,instance='test',protocol=PROTOCOL_VERSION,identity='test-identity',token='test-token')
-    import zhenzhen_gptimage.mcp_api.backend_control as control
+    control = v4_control
     from zhenzhen_gptimage.mcp_api.startup_coordinator import Probe
     monkeypatch.setattr(control,'load_config',lambda *a,**k:SimpleNamespace(data_dir=tmp_path))
     monkeypatch.setattr(control,'probe_backend',lambda *a:Probe.READY)

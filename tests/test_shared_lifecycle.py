@@ -5,14 +5,13 @@ from types import SimpleNamespace
 import pytest
 
 from zhenzhen_gptimage.bootstrap.config import RuntimeConfig
-from zhenzhen_gptimage.mcp_api.backend_control import request_stop
 from zhenzhen_gptimage.mcp_api.discovery import read_endpoint
 from zhenzhen_gptimage.mcp_api.local_ipc import connect, read_frame, write_frame
 from zhenzhen_gptimage.mcp_api.shared_process import serve_owned_backend
 
 
 @pytest.mark.asyncio
-async def test_idle_exit_waits_for_connections_and_unfinished_tasks(tmp_path):
+async def test_idle_exit_waits_for_connections_and_unfinished_tasks(tmp_path, v4_control):
     state = {'outstanding': 1}
     class Worker:
         async def fetchone(self, query):
@@ -47,7 +46,7 @@ async def test_idle_exit_waits_for_connections_and_unfinished_tasks(tmp_path):
 
 
 @pytest.mark.asyncio
-async def test_management_stop_is_authenticated_and_orderly(tmp_path):
+async def test_management_stop_is_authenticated_and_orderly(tmp_path, v4_control):
     class Worker:
         async def fetchone(self, query):
             return {'n': 0}
@@ -61,6 +60,7 @@ async def test_management_stop_is_authenticated_and_orderly(tmp_path):
                 break
             await asyncio.sleep(.02)
         assert endpoint is not None
+        request_stop = v4_control.request_stop
         assert await request_stop(endpoint, endpoint.identity)
         await asyncio.wait_for(task, 3)
     finally:
