@@ -13,3 +13,7 @@
 首次窗口测试受父进程 PowerShell 模块路径影响，修正测试环境和权限读取方式后用全新目录复验通过。测试 EXE、隔离安装和模拟文件已清理。
 
 本次没有从双击开始人工走完向导，未实际打开记事本或浏览器，未验证线上手册可访问性、真实密钥、Desktop 会话或正式发行物。发行前按对应版本复验。
+
+## 开发分支验收
+
+[PR #41](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-imagegen-mcp/pull/41) 的[第二层检查](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-imagegen-mcp/actions/runs/52944123334)通过 93 项单元和 77 项组件测试。合入 dev 的提交为 `414d3c6972531982f4ed1bcde749209a8cfefe75`，文件树与受测候选一致。此记录仅覆盖开发分支集成，新版安装器尚未发布。
