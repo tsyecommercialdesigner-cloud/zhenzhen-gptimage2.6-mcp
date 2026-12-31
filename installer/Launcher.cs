@@ -26,6 +26,12 @@ class Launcher {
         form.ShowDialog();
         return action;
     }
+    internal static bool Verified(int exitCode, string line, string nonce, string action) {
+        return exitCode == 0 && line == "OK " + nonce + " " + action;
+    }
+    internal static bool NeedsGuide(bool gui, bool ok, string action) {
+        return gui && ok && (action == "install" || action == "upgrade");
+    }
     [STAThread]
     static int Main(string[] args) {
         bool gui=args.Length==0;
@@ -64,8 +70,14 @@ class Launcher {
             using(var p=Process.Start(start)) {
                 string line=p.StandardOutput.ReadToEnd().Trim();
                 p.WaitForExit();
-                bool ok=p.ExitCode==0 && line=="OK "+nonce+" "+action;
-                if(gui) MessageBox.Show(ok ? "本地操作完成。请按手册核对 Host 配置和连接。\n"+dir :
+                bool ok=Verified(p.ExitCode, line, nonce, action);
+                if (NeedsGuide(gui, ok, action)) {
+                    // The verified installation must survive an editor or browser failure.
+                    try { EnvGuide.Show(dir, action); }
+                    catch (Exception) {
+                        MessageBox.Show("本地操作完成。无法打开配置或手册。请核对目录和权限，稍后按发行页手册配置，无需重装。", Title);
+                    }
+                } else if(gui) MessageBox.Show(ok ? "本地操作完成。请按手册核对 Host 配置和连接。\n"+dir :
                     "操作未完成。请保持服务停止，保留原目录和恢复材料，联系维护者。\n"+dir,Title);
                 return ok?0:4;
             }

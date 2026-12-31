@@ -1,6 +1,6 @@
 # zhenzhen-imagegen-mcp Windows 使用手册
 
-适用于 Windows x64 的 v0.2.0 候选。请先确认[正式发行页](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-imagegen-mcp/releases/tag/v0.2.0)已经发布且未标记为预发布。未发布时请继续使用 [v0.1.9 手册](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-imagegen-mcp/blob/v0.1.9/MANUAL.md)。
+适用于 Windows x64 的 [v0.2.0 正式版](https://github.com/tsyecommercialdesigner-cloud/zhenzhen-imagegen-mcp/releases/tag/v0.2.0)。
 
 ## 1. 下载
 
@@ -10,11 +10,45 @@
 
 1. 新建自己可写的空文件夹 `D:\MCP\zhenzhen-imagegen-mcp`。已有旧版请直接看第 4 节。
 2. 双击下载件，选择这个空文件夹，选择“安装”，核对路径后确认。出现“本地操作完成”后再配置客户端。请保留目录中的 `.imagegen-maintenance` 和 `runtime-data`。
-3. 在安装根目录新建 UTF-8 文本文件 `.env`，确认没有 .txt 后缀。已有文件仅补充必要字段，限制其他用户访问。
+### 打开或创建 .env
+
+v0.2.0 安装完成后需要自行打开配置。后续版本若提供“打开 .env”，可点击它直接编辑，或选“查看使用手册”“稍后配置”。**已用环境变量提供密钥的成员可以跳过文件配置**，请先确认原文件中没有同名设置。
+
+用运行服务的 Windows 账户打开 PowerShell，在任意目录复制执行整段。自定义安装或原地升级时，只改 `$ProjectDir` 为实际安装根目录。命令只在文件缺失时新建 UTF-8 注释模板，已有文件直接用记事本打开。
+
+```powershell
+& {
+    $ProjectDir = 'D:\MCP\zhenzhen-imagegen-mcp'
+    $ErrorActionPreference = 'Stop'
+    if ($ProjectDir -notmatch '^[A-Za-z]:[\\/]' -or
+        !(Test-Path -LiteralPath "$ProjectDir\imagegen-app\python.exe" -PathType Leaf)) {
+        throw '请核对安装根目录。'
+    }
+    $dir = Get-Item -LiteralPath $ProjectDir -Force
+    while ($dir) {
+        if ($dir.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw '请使用实际目录。' }
+        $dir = $dir.Parent
+    }
+    $file = Join-Path $ProjectDir '.env'
+    if (![IO.File]::Exists($file) -and ![IO.Directory]::Exists($file)) {
+        $text = "# api.seedance.nz`r`n# 使用文件配置时，去掉下一行开头的 # 和空格，在等号后填写密钥。`r`n# ZHENZHEN_IMAGE_API_KEY=`r`n"
+        $bytes = [Text.Encoding]::UTF8.GetBytes($text)
+        $stream = [IO.File]::Open($file, 'CreateNew', 'Write', 'None')
+        try { $stream.Write($bytes, 0, $bytes.Length) } finally { $stream.Dispose() }
+    }
+    $item = Get-Item -LiteralPath $file -Force
+    if ($item.PSIsContainer -or $item.LinkType -or ($item.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+        throw '.env 必须是普通文件。'
+    }
+    & "$([Environment]::SystemDirectory)\notepad.exe" $file
+}
+```
+
+在记事本中找到 `# ZHENZHEN_IMAGE_API_KEY=`，去掉开头的 `# `，在等号后粘贴密钥。若已有该字段，只编辑原行。按 Ctrl+S 保存，文件名应为 `.env`，不要另存为 `.env.txt`。不要在 PowerShell 中粘贴密钥。遇到路径、权限或打开错误时，停止操作，核对实际安装目录和当前账户的读写权限，仍失败请联系维护者。
 
 默认使用 apiSeedanceNz，在文件中填写 `ZHENZHEN_IMAGE_API_KEY=你的密钥`。仅沿用 aiT8starOrg 时保留 `ZHENZHEN_GPTIMAGEGEN_API_KEY` 并设置 `ZHENZHEN_DEFAULT_PROVIDER=aiT8starOrg`。两种服务的密钥独立，不自动改投，以 UTF-8 保存；请勿把真实密钥放进配置示例、聊天、日志或 Git。`.env` 是私有文件，确保只有运行服务的用户和必要管理员可读写。已有 `.env` 保留并仅合并字段。
 
-密钥按项目 `.env`、进程环境、Windows 用户级环境的顺序读取；只有文件或字段缺失才回退。若要使用用户级环境变量，删除 `.env` 中的密钥字段，不能保留空值。已定义为空、重复或非法时配置检查报错，不会回退。修改后须重启共享后台。
+密钥按项目 `.env`、进程环境、Windows 用户级环境的顺序读取；只有文件或字段缺失才回退。若要使用用户级环境变量，删除 `.env` 中的密钥字段，不能保留空值。已定义为空、重复或非法时配置检查报错，不会回退。修改后须重启共享后台及客户端，再按第 7 节用 `list_providers` 检查本地配置。此检查不会验证远端余额或密钥有效性。
 
 ## 3. 配置
 
