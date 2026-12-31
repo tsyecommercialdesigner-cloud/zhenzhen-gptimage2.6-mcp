@@ -75,11 +75,14 @@ def test_legacy(tmp_path):
         c.execute("insert into prompt_templates values('cup',3,'blue','[]',1,2)")
     (root / ".env").write_text("ZHENZHEN_GPTIMAGEGEN_API_KEY=test-only\n")
     exe = download(tmp_path)
+    original = (root / ".env").read_bytes()
     assert run(exe, "upgrade", root) == "ready"
+    assert (root / ".env").read_bytes() == original
     assert sql.preflight(db)["version"] == 5
     exe.unlink()
     manager = root / ".imagegen-maintenance/ImageGen-Maintenance.exe"
     assert run(manager, "rollback", root) == "rolled_back"
+    assert (root / ".env").read_bytes() == original
     assert sql.preflight(db)["version"] == 4
     with sql.reading(db) as c:
         assert c.execute("select content from prompt_templates").fetchone()[0] == "blue"

@@ -129,6 +129,8 @@ def build(output: Path):
             digest = hashlib.file_digest(stream, "sha256").hexdigest()
         code = (HERE / "Launcher.cs").read_text("utf8").replace("@SHA256@", digest)
         (tmp / "Launcher.cs").write_text(code, encoding="utf-8-sig")
+        guide = (HERE / "EnvGuide.cs").read_text("utf8").replace("@VERSION@", version)
+        (tmp / "EnvGuide.cs").write_text(guide, encoding="utf-8-sig")
         compiler = (
             Path(os.environ["SystemRoot"])
             / "Microsoft.NET/Framework64/v4.0.30319/csc.exe"
@@ -142,9 +144,11 @@ def build(output: Path):
                 "/optimize+",
                 "/r:System.IO.Compression.FileSystem.dll",
                 "/r:System.Windows.Forms.dll",
+                "/r:System.Drawing.dll",
                 f"/out:{target.resolve()}",
                 "/resource:runtime.zip,payload",
                 "Launcher.cs",
+                "EnvGuide.cs",
             ],
             cwd=tmp,
             check=True,
